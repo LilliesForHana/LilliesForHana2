@@ -35,7 +35,7 @@ button.on{background:var(--gold);color:#1a1006}
 <body>
 <main>
 <h1>Garden admin</h1>
-<p style="margin:0;color:var(--dim)"><a href="index.html" target="_blank">Open the site</a>. Changes on a page that is already open appear by themselves.</p>
+<p style="margin:0;color:var(--dim)"><a id="site" href="index.html" target="_blank">Open the site</a>. Changes on a page that is already open appear by themselves.</p>
 
 <div id="login" class="card" style="margin-top:1rem"><input id="aE" type="email" placeholder="Email" autocomplete="username"><input id="aP" type="password" placeholder="Password" autocomplete="current-password"><button id="aIn">Log in</button><div id="lerr" role="alert" style="color:#e9a0a0;min-height:1.4em;margin-top:.5rem"></div></div>
 
@@ -45,6 +45,7 @@ button.on{background:var(--gold);color:#1a1006}
 <div id="panels"></div>
 <button id="out">Log out</button>
 </div>
+<p style="color:var(--dim);font-size:.85rem;margin-top:2rem">admin build 4</p>
 </main>
 <div id="bar" hidden><div id="st" role="status"></div><button id="save">Save</button><button id="reset">Restore defaults</button></div>
 
@@ -77,7 +78,8 @@ var TXM=[["title","Home title",2],["titleAr","Home title (Arabic)",1],["hint","H
 var NOTES=[{s:0,t:"The distance",b:"Distance is only the shape the missing takes. It has no say in what I feel, and what I feel is you."},{s:0,t:"المسافة",b:"المسافة مجرد شكل للاشتياق، ولا رأي لها فيما أشعر به، وما أشعر به هو أنتِ."},{s:1,t:"Your laugh",b:"I could find your laugh in a crowded room with my eyes closed. I would follow it anywhere."},{s:1,t:"ضحكتكِ",b:"أستطيع أن أجد ضحكتكِ في غرفة مزدحمة وأنا مغمض العينين، وسأتبعها إلى أي مكان."},{s:2,t:"Happy birthday",b:"May this year be as gentle and as beautiful as you are. I wish I could light the candles beside you. Until I can, here is a garden.\n\nكل عام وأنتِ بخير يا حبيبتي."}];
 
 firebase.initializeApp({apiKey:"AIzaSyDkiIdHhv2pcvAXzVoVbRsaxFnQ1lDEBfg",authDomain:"lilliesforhana-84138.firebaseapp.com",projectId:"lilliesforhana-84138",storageBucket:"lilliesforhana-84138.firebasestorage.app",messagingSenderId:"1083352995561",appId:"1:1083352995561:web:785e8896e8b8d369920278"});
-var db=firebase.firestore(),auth=firebase.auth(),tab=0,loaded=false,notes=[],editId=null,seeded=false;
+var db=firebase.firestore();if(db.settings)db.settings({experimentalAutoDetectLongPolling:true,merge:true});var auth=firebase.auth(),tab=0,loaded=false,notes=[],editId=null,seeded=false;
+$("#site").href="index.html?v="+Date.now();
 var NT=SCHEMA.length,names=()=>TX.series.split("\n").map(s=>s.trim()).filter(Boolean);
 function say(m,bad){var s=$("#st");s.textContent=m;s.style.color=bad?"#e9a0a0":"var(--gold)"}
 function why(e){var c=(e&&e.code)||"";return c==="permission-denied"?"Firestore refused it. Firebase > Firestore > Rules: paste firestore.rules and press Publish.":c==="auth/operation-not-allowed"?"Email/Password sign-in is off. Firebase > Authentication > Sign-in method: enable it.":c==="auth/unauthorized-domain"?"This web address is not allowed. Firebase > Authentication > Settings > Authorized domains: add "+location.hostname+".":/^auth\/(invalid-credential|wrong-password|user-not-found|invalid-login-credentials|invalid-email)$/.test(c)?"Wrong email or password, or that user does not exist. Firebase > Authentication > Users: add it.":c==="auth/network-request-failed"?"No connection to Firebase.":c||(e&&e.message)||"unknown error"}

@@ -109,9 +109,9 @@ apply();
 /* firebase */
 var FBC={apiKey:"AIzaSyDkiIdHhv2pcvAXzVoVbRsaxFnQ1lDEBfg",authDomain:"lilliesforhana-84138.firebaseapp.com",projectId:"lilliesforhana-84138",storageBucket:"lilliesforhana-84138.firebasestorage.app",messagingSenderId:"1083352995561",appId:"1:1083352995561:web:785e8896e8b8d369920278"};
 var db=null,remote=null;
-try{firebase.initializeApp(FBC);db=firebase.firestore();
+try{firebase.initializeApp(FBC);db=firebase.firestore();if(db.settings)db.settings({experimentalAutoDetectLongPolling:true,merge:true});
  db.doc("site/content").onSnapshot(x=>{if(x.exists)Object.assign(TX,x.data());apply();render()},()=>{});
- db.doc("site/settings").onSnapshot(x=>{if(x.exists)Object.assign(CFG,x.data());applyCfg()},()=>{});
+ db.doc("site/settings").onSnapshot(x=>{if(x.exists)Object.assign(CFG,x.data());applyCfg()},e=>console.warn("settings not readable:",e.code));
  db.collection("notes").orderBy("ts").onSnapshot(x=>{remote=x.docs.map(d=>Object.assign({id:d.id},d.data()));render()},()=>{});
 }catch(e){}
 var names=()=>TX.series.split("\n").map(s=>s.trim()).filter(Boolean);
@@ -276,7 +276,7 @@ function applyCfg(){
 
 /* ===== ambient music ===== */
 var AC,master,playing=false;
-function startMusic(){try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=0;master.connect(AC.destination);var lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1400;lp.connect(master);
+function startMusic(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=0;master.connect(AC.destination);var lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1400;lp.connect(master);
  var ch=[[196,246.9,293.7,370],[174.6,220,261.6,329.6],[164.8,196,246.9,311],[185,233,277,349]],ci=0;
  function pad(){ch[ci%4].forEach((f,i)=>{var o=AC.createOscillator(),g=AC.createGain();o.type=i%2?"sine":"triangle";o.frequency.value=f;o.detune.value=rnd(-6,6);g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.05,AC.currentTime+3);g.gain.linearRampToValueAtTime(0,AC.currentTime+8.5);o.connect(g);g.connect(lp);o.start();o.stop(AC.currentTime+9)});
   var n=ch[ci%4][Math.floor(rnd(0,4))]*2;[0,2.2,4.1].forEach(dl=>{var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=n*(dl?1.25:1);g.gain.setValueAtTime(0,AC.currentTime+dl);g.gain.linearRampToValueAtTime(.03,AC.currentTime+dl+.05);g.gain.exponentialRampToValueAtTime(.0005,AC.currentTime+dl+2.5);o.connect(g);g.connect(lp);o.start(AC.currentTime+dl);o.stop(AC.currentTime+dl+3)});ci++}

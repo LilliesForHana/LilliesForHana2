@@ -45,7 +45,7 @@ button.on{background:var(--gold);color:#1a1006}
 <div id="panels"></div>
 <button id="out">Log out</button>
 </div>
-<p style="color:var(--dim);font-size:.85rem;margin-top:2rem">admin build 4</p>
+<p style="color:var(--dim);font-size:.85rem;margin-top:2rem">admin build 5</p>
 </main>
 <div id="bar" hidden><div id="st" role="status"></div><button id="save">Save</button><button id="reset">Restore defaults</button></div>
 
@@ -84,7 +84,8 @@ var NT=SCHEMA.length,names=()=>TX.series.split("\n").map(s=>s.trim()).filter(Boo
 function say(m,bad){var s=$("#st");s.textContent=m;s.style.color=bad?"#e9a0a0":"var(--gold)"}
 function why(e){var c=(e&&e.code)||"";return c==="permission-denied"?"Firestore refused it. Firebase > Firestore > Rules: paste firestore.rules and press Publish.":c==="auth/operation-not-allowed"?"Email/Password sign-in is off. Firebase > Authentication > Sign-in method: enable it.":c==="auth/unauthorized-domain"?"This web address is not allowed. Firebase > Authentication > Settings > Authorized domains: add "+location.hostname+".":/^auth\/(invalid-credential|wrong-password|user-not-found|invalid-login-credentials|invalid-email)$/.test(c)?"Wrong email or password, or that user does not exist. Firebase > Authentication > Users: add it.":c==="auth/network-request-failed"?"No connection to Firebase.":c||(e&&e.message)||"unknown error"}
 function fail(e){say("Could not save. "+why(e),1)}
-function wr(p,ok){var t=setTimeout(()=>say("No answer from Firebase yet. Check the connection and that the rules are published.",1),8000);p.then(()=>{clearTimeout(t);ok()},e=>{clearTimeout(t);fail(e)})}
+var PM="";fetch("https://firestore.googleapis.com/v1/projects/lilliesforhana-84138/databases/(default)/documents/site/settings?key=AIzaSyDkiIdHhv2pcvAXzVoVbRsaxFnQ1lDEBfg").then(r=>r.json().catch(()=>({})).then(j=>{var m=(j.error&&j.error.message)||"";return r.ok||(r.status===404&&!/does not exist/i.test(m))?"ok":/does not exist|not been used|disabled/i.test(m)?"nodb":r.status+" "+m}),()=>"net").then(c=>{PM=c==="ok"?"The connection to Firestore works, so check that the rules are published (Firebase > Firestore > Rules) and that you are logged in.":c==="nodb"?"The Firestore database has not been created. Firebase console > Firestore Database > Create database, then paste and Publish firestore.rules.":c==="net"?"This browser cannot reach Firestore. Try another network, and turn off any VPN or ad blocker.":"Firestore said: "+c});
+function wr(p,ok){var t=setTimeout(()=>say("No answer from Firebase. "+PM,1),8000);p.then(()=>{clearTimeout(t);ok()},e=>{clearTimeout(t);fail(e)})}
 
 function row(it){var k=it[0],l=it[1],t=it[2],v=CFG[k];
  if(t==="select")return"<label class=rw><span>"+l+"</span><select data-k="+k+">"+it[3].map(o=>"<option"+(o===v?" selected":"")+">"+o+"</option>").join("")+"</select></label>";
@@ -127,7 +128,9 @@ $("#aIn").onclick=()=>{$("#lerr").textContent="";auth.signInWithEmailAndPassword
 if(location.protocol==="file:")$("#lerr").textContent="Open this page from your website address. Firebase login does not work from a file on your computer.";
 $("#out").onclick=()=>auth.signOut();
 auth.onAuthStateChanged(u=>{$("#login").hidden=!!u;$("#app").hidden=!u;if(!u){$("#bar").hidden=true;return}
- var dg=$("#diag");dg.style.color="var(--dim)";dg.textContent="Logged in as "+u.email+". Checking that Firestore accepts writes…";db.doc("site/_check").set({t:Date.now()}).then(()=>{dg.textContent="Logged in as "+u.email+". Firestore accepts writes."},e=>{dg.style.color="#e9a0a0";dg.textContent="Logged in, but Firestore blocked a write. "+why(e)});
+ var dg=$("#diag"),dn=0,who="Logged in as "+u.email+". ";dg.style.color="var(--dim)";dg.textContent=who+"Checking that Firestore accepts writes…";
+ db.doc("site/_check").set({t:Date.now()}).then(()=>{dn=1;dg.style.color="var(--dim)";dg.textContent=who+"Firestore accepts writes."},e=>{dn=1;dg.style.color="#e9a0a0";dg.textContent=who+"Firestore blocked a write. "+why(e)});
+ setTimeout(()=>{if(!dn){dg.style.color="#e9a0a0";dg.textContent=who+"Firestore is not answering. "+(PM||"Still checking the connection…")}},6000);
  if(loaded){show(tab);return}loaded=true;
  Promise.all([db.doc("site/settings").get(),db.doc("site/content").get()]).then(r=>{if(r[0].exists)Object.assign(CFG,r[0].data());if(r[1].exists){Object.assign(TX,r[1].data());seeded=!!r[1].data().seeded}
   buildCfg();buildTx();buildNotes();show(0)},e=>{buildCfg();buildTx();buildNotes();show(0);fail(e)});

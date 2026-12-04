@@ -99,7 +99,7 @@ footer:"made with a lot of missing you",egg:"Hidden in the last corner: you are 
 gateH:"for Hanane",gateAr:"هذا المكان لكِ وحدكِ",gatePh:"the secret words",gateErr:"Not quite. Think of what I feel. · ليست هذه الكلمة",loaderT:"Growing something for you…",tapMsgs:"You are my favourite flower.\nأحبكِ.\nBloom a little for me.\nاشتقت لكِ."};
 var NOTES=[{s:0,t:"The distance",b:"Distance is only the shape the missing takes. It has no say in what I feel, and what I feel is you."},{s:0,t:"المسافة",b:"المسافة مجرد شكل للاشتياق، ولا رأي لها فيما أشعر به، وما أشعر به هو أنتِ."},{s:1,t:"Your laugh",b:"I could find your laugh in a crowded room with my eyes closed. I would follow it anywhere."},{s:1,t:"ضحكتكِ",b:"أستطيع أن أجد ضحكتكِ في غرفة مزدحمة وأنا مغمض العينين، وسأتبعها إلى أي مكان."},{s:2,t:"Happy birthday",b:"May this year be as gentle and as beautiful as you are. I wish I could light the candles beside you. Until I can, here is a garden.\n\nكل عام وأنتِ بخير يا حبيبتي."}];
 var $=s=>document.querySelector(s),rnd=(a,b)=>a+Math.random()*(b-a),RT=matchMedia("(prefers-reduced-motion:reduce)").matches;
-var esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])),isAr=s=>/[\u0600-\u06FF]/.test(s);
+var esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])),isAr=s=>(String(s).match(/[\u0600-\u06FF]/g)||[]).length>(String(s).match(/[A-Za-z]/g)||[]).length;
 function toast(m,ms){var t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),ms||4200)}
 
 /* texts */
@@ -118,7 +118,7 @@ var names=()=>TX.series.split("\n").map(s=>s.trim()).filter(Boolean);
 var list=()=>(remote===null||(!remote.length&&!TX.seeded))?NOTES.map((n,i)=>Object.assign({id:"b"+i},n)):remote;
 function render(){
  var L=list(),S=names();
- $("#seriesList").innerHTML=S.map((nm,i)=>{var it=L.filter(n=>n.s===i);return it.length?"<details class='card'><summary class='script'>"+esc(nm)+"</summary>"+it.map(n=>"<div class='w'><h3"+(isAr(n.t)?" class='ar'":"")+">"+esc(n.t)+"</h3><p"+(isAr(n.b)?" class='ar'":"")+">"+esc(n.b)+"</p></div>").join("")+"</details>":""}).join("")||"<p>Soon.</p>";
+ $("#seriesList").innerHTML=S.map((nm,i)=>{var it=L.filter(n=>n.s===i);return it.length?"<details class='card'><summary class='script'>"+esc(nm)+"</summary>"+it.map(n=>"<div class='w'><h3"+(isAr(n.t)?" class='ar'":"")+">"+esc(n.t)+"</h3>"+String(n.b).split("\n").filter(q=>q.trim()).map(q=>"<p"+(isAr(q)?" class='ar'":"")+">"+esc(q)+"</p>").join("")+"</div>").join("")+"</details>":""}).join("")||"<p>Soon.</p>";
 }
 /* pages */
 var PG=["home","letter","writings","draw"],entered=false;

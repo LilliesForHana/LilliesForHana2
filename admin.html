@@ -37,9 +37,10 @@ button.on{background:var(--gold);color:#1a1006}
 <h1>Garden admin</h1>
 <p style="margin:0;color:var(--dim)"><a href="index.html" target="_blank">Open the site</a>. Changes on a page that is already open appear by themselves.</p>
 
-<div id="login" class="card" style="margin-top:1rem"><input id="aE" type="email" placeholder="Email" autocomplete="username"><input id="aP" type="password" placeholder="Password" autocomplete="current-password"><button id="aIn">Log in</button></div>
+<div id="login" class="card" style="margin-top:1rem"><input id="aE" type="email" placeholder="Email" autocomplete="username"><input id="aP" type="password" placeholder="Password" autocomplete="current-password"><button id="aIn">Log in</button><div id="lerr" role="alert" style="color:#e9a0a0;min-height:1.4em;margin-top:.5rem"></div></div>
 
 <div id="app" hidden>
+<p id="diag" style="color:var(--dim);margin:.2rem 0"></p>
 <div class="tabs" id="tabs"></div>
 <div id="panels"></div>
 <button id="out">Log out</button>
@@ -54,13 +55,14 @@ button.on{background:var(--gold);color:#1a1006}
 var $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 var CFG0={code:"Imissyou",autoMusic:true,vol:.8,gold:"#d9a441",ink:"#f3e6c4",nightBg:"#07060a",dayBg:"#2b1a0e",fontSize:19,grain:.34,dimBg:.3,
  stems:13,height:1,bells:1,sparks:160,bloom:1,sway:1,glow:1,petal:"#ffffff",
- dots:3,dotBig:.28,size:1,sprigBells:5,maxFlowers:40,spacing:1,drawBloom:.9,wind:1,drawGlow:1,showLine:true,lineColor:"#96b45a",threads:true,padH:60};
+ dots:3,dotBig:.28,size:1,sprigBells:5,maxFlowers:14,spacing:1,drawBloom:.9,wind:1,drawGlow:1,showLine:true,lineColor:"#96b45a",threads:true,padH:60,letterFont:"Imperial Script",letterSize:1.7};
 var CFG=Object.assign({},CFG0);
+var FONTS=["Imperial Script","Pinyon Script","Great Vibes","Italianno","Mrs Saint Delafield","Petit Formal Script","Tangerine","Allura"];
 /* [key, label, type, min, max, step] */
 var SCHEMA=[
- {g:"Look",i:[["gold","Accent color","color"],["ink","Text color","color"],["nightBg","Night background","color"],["dayBg","Day background","color"],["fontSize","Text size (px)","range",14,28,1],["grain","Film grain","range",0,.8,.02],["dimBg","Bouquet brightness on other pages","range",0,1,.05]]},
+ {g:"Look",i:[["gold","Accent color","color"],["ink","Text color","color"],["nightBg","Night background","color"],["dayBg","Day background","color"],["fontSize","Text size (px)","range",14,28,1],["grain","Film grain","range",0,.8,.02],["dimBg","Bouquet brightness on other pages","range",0,1,.05],["letterFont","Letter and writings font","select",FONTS],["letterSize","Letter text size (rem)","range",1,3,.05]]},
  {g:"Bouquet",i:[["stems","Number of stems","range",3,24,1],["height","Stem height","range",.5,1.4,.05],["bells","Bells per stem","range",.5,1.6,.05],["petal","Petal tint","color"],["bloom","Growing speed","range",.3,3,.1],["sway","Sway","range",0,4,.1],["glow","Golden glow","range",0,2.5,.1],["sparks","Fireflies","range",0,400,10]]},
- {g:"Drawing",i:[["dots","Dot density (more dots, fuller flowers)","range",.5,5,.1],["dotBig","Chunky dots (0 = finest)","range",0,1,.02],["size","Flower size","range",.5,2,.05],["sprigBells","Most bells on one sprig","range",1,8,1],["spacing","Space between sprigs","range",.4,3,.05],["maxFlowers","Flowers kept on screen","range",5,100,1],["drawBloom","Bloom time (seconds)","range",.2,3,.1],["wind","Wind","range",0,4,.1],["drawGlow","Glow","range",0,2.5,.1],["padH","Drawing area height (vh)","range",30,90,1],["showLine","Show the green line","check"],["lineColor","Line color","color"],["threads","Show the golden threads","check"]]},
+ {g:"Drawing",i:[["dots","Dot density (more dots, fuller flowers)","range",.5,5,.1],["dotBig","Chunky dots (0 = finest)","range",0,1,.02],["size","Flower size","range",.5,2,.05],["sprigBells","Most bells on one sprig","range",1,8,1],["spacing","Space between sprigs","range",.4,3,.05],["maxFlowers","Swaying flowers (older ones freeze in place, none disappear)","range",3,60,1],["drawBloom","Bloom time (seconds)","range",.2,3,.1],["wind","Wind","range",0,4,.1],["drawGlow","Glow","range",0,2.5,.1],["padH","Drawing area height (vh)","range",30,90,1],["showLine","Show the green line","check"],["lineColor","Line color","color"],["threads","Show the golden threads","check"]]},
  {g:"Sound and gate",i:[["autoMusic","Start the music when she enters","check"],["vol","Music volume","range",0,1,.05],["code","Secret code","text"]]}
 ];
 var TX0={title:"Lilies for you,\nmy love",titleAr:"زنابق الوادي، إليكِ يا حبيبتي",hint:"refresh, and a new bouquet blooms · scroll down to draw with me",letterH:"A letter, and a birthday",
@@ -78,9 +80,12 @@ firebase.initializeApp({apiKey:"AIzaSyDkiIdHhv2pcvAXzVoVbRsaxFnQ1lDEBfg",authDom
 var db=firebase.firestore(),auth=firebase.auth(),tab=0,loaded=false,notes=[],editId=null,seeded=false;
 var NT=SCHEMA.length,names=()=>TX.series.split("\n").map(s=>s.trim()).filter(Boolean);
 function say(m,bad){var s=$("#st");s.textContent=m;s.style.color=bad?"#e9a0a0":"var(--gold)"}
-function fail(e){say(e&&e.code==="permission-denied"?"Firestore refused this. Publish the rules from firestore-rules.txt and make sure you are logged in.":"Could not save: "+((e&&(e.code||e.message))||e),1)}
+function why(e){var c=(e&&e.code)||"";return c==="permission-denied"?"Firestore refused it. Firebase > Firestore > Rules: paste firestore.rules and press Publish.":c==="auth/operation-not-allowed"?"Email/Password sign-in is off. Firebase > Authentication > Sign-in method: enable it.":c==="auth/unauthorized-domain"?"This web address is not allowed. Firebase > Authentication > Settings > Authorized domains: add "+location.hostname+".":/^auth\/(invalid-credential|wrong-password|user-not-found|invalid-login-credentials|invalid-email)$/.test(c)?"Wrong email or password, or that user does not exist. Firebase > Authentication > Users: add it.":c==="auth/network-request-failed"?"No connection to Firebase.":c||(e&&e.message)||"unknown error"}
+function fail(e){say("Could not save. "+why(e),1)}
+function wr(p,ok){var t=setTimeout(()=>say("No answer from Firebase yet. Check the connection and that the rules are published.",1),8000);p.then(()=>{clearTimeout(t);ok()},e=>{clearTimeout(t);fail(e)})}
 
 function row(it){var k=it[0],l=it[1],t=it[2],v=CFG[k];
+ if(t==="select")return"<label class=rw><span>"+l+"</span><select data-k="+k+">"+it[3].map(o=>"<option"+(o===v?" selected":"")+">"+o+"</option>").join("")+"</select></label>";
  if(t==="check")return"<label class=ck><input type=checkbox data-k="+k+(v?" checked":"")+">"+l+"</label>";
  return"<label class=rw><span>"+l+(t==="range"?"<output>"+v+"</output>":"")+"</span><input data-k="+k+" type="+t+(t==="range"?" min="+it[3]+" max="+it[4]+" step="+it[5]:"")+" value=\""+esc(v)+"\"></label>"}
 function buildCfg(){SCHEMA.forEach((g,i)=>{$("#pn"+i).innerHTML="<div class=card><h3>"+g.g+"</h3>"+g.i.map(row).join("")+"</div>"})}
@@ -101,8 +106,8 @@ $("#tabs").onclick=e=>{if(e.target.dataset.tab)show(+e.target.dataset.tab)};
 $("#panels").addEventListener("input",e=>{var el=e.target,k=el.dataset.k;if(!k)return;CFG[k]=el.type==="checkbox"?el.checked:el.type==="range"?+el.value:el.value;var o=el.parentNode.querySelector("output");if(o)o.textContent=el.value;say("Not saved yet.")});
 $("#reset").onclick=()=>{Object.keys(CFG0).forEach(k=>{if(SCHEMA[tab].i.some(it=>it[0]===k))CFG[k]=CFG0[k]});buildCfg();say("Defaults restored for this tab. Press Save to apply.")};
 $("#save").onclick=()=>{
- if(tab<NT)db.doc("site/settings").set(CFG,{merge:true}).then(()=>say("Saved. An open site updates by itself."),fail);
- else{var o={};document.querySelectorAll("[data-t]").forEach(t=>o[t.dataset.t]=t.value);db.doc("site/content").set(o,{merge:true}).then(()=>{Object.assign(TX,o);buildNotes();say("Saved. Hanane sees it on her next visit.")},fail)}};
+ if(tab<NT)wr(db.doc("site/settings").set(CFG,{merge:true}),()=>say("Saved. An open site updates by itself."));
+ else{var o={};document.querySelectorAll("[data-t]").forEach(t=>o[t.dataset.t]=t.value);wr(db.doc("site/content").set(o,{merge:true}),()=>{Object.assign(TX,o);buildNotes();say("Saved. An open site updates by itself.")})}};
 
 /* writings */
 function endEdit(){editId=null;$("#nT").value=$("#nB").value="";$("#nAdd").textContent="Publish";$("#nCancel").hidden=true}
@@ -116,9 +121,11 @@ $("#aList").onclick=e=>{var d=e.target.dataset||{};
 $("#imp").onclick=()=>{var b=db.batch();NOTES.forEach((n,i)=>b.set(db.collection("notes").doc(),Object.assign({ts:firebase.firestore.Timestamp.fromMillis(Date.now()+i)},n)));b.set(db.doc("site/content"),{seeded:true},{merge:true});b.commit().then(()=>{seeded=true;say("Starter writings imported.")},fail)};
 
 /* auth + load */
-$("#aIn").onclick=()=>auth.signInWithEmailAndPassword($("#aE").value.trim(),$("#aP").value).catch(()=>alert("Login failed. Check email and password."));
+$("#aIn").onclick=()=>{$("#lerr").textContent="";auth.signInWithEmailAndPassword($("#aE").value.trim(),$("#aP").value).catch(e=>$("#lerr").textContent=why(e))};
+if(location.protocol==="file:")$("#lerr").textContent="Open this page from your website address. Firebase login does not work from a file on your computer.";
 $("#out").onclick=()=>auth.signOut();
 auth.onAuthStateChanged(u=>{$("#login").hidden=!!u;$("#app").hidden=!u;if(!u){$("#bar").hidden=true;return}
+ var dg=$("#diag");dg.style.color="var(--dim)";dg.textContent="Logged in as "+u.email+". Checking that Firestore accepts writes…";db.doc("site/_check").set({t:Date.now()}).then(()=>{dg.textContent="Logged in as "+u.email+". Firestore accepts writes."},e=>{dg.style.color="#e9a0a0";dg.textContent="Logged in, but Firestore blocked a write. "+why(e)});
  if(loaded){show(tab);return}loaded=true;
  Promise.all([db.doc("site/settings").get(),db.doc("site/content").get()]).then(r=>{if(r[0].exists)Object.assign(CFG,r[0].data());if(r[1].exists){Object.assign(TX,r[1].data());seeded=!!r[1].data().seeded}
   buildCfg();buildTx();buildNotes();show(0)},e=>{buildCfg();buildTx();buildNotes();show(0);fail(e)});

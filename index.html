@@ -89,7 +89,7 @@ footer{position:relative;z-index:5;text-align:center;padding:30px 20px 60px;colo
 <script>
 var CFG={code:"Imissyou",autoMusic:true,vol:.8,gold:"#d9a441",ink:"#f3e6c4",nightBg:"#07060a",dayBg:"#2b1a0e",fontSize:19,grain:.34,dimBg:.3,
  stems:13,height:1,bells:1,sparks:160,bloom:1,sway:1,glow:1,petal:"#ffffff",
- dots:3,dotBig:.28,size:1,sprigBells:5,maxFlowers:40,spacing:1,drawBloom:.9,wind:1,drawGlow:1,showLine:true,lineColor:"#96b45a",threads:true,padH:60},DEF=JSON.parse(JSON.stringify(CFG));
+ dots:3,dotBig:.28,size:1,sprigBells:5,maxFlowers:14,spacing:1,drawBloom:.9,wind:1,drawGlow:1,showLine:true,lineColor:"#96b45a",threads:true,padH:60,letterFont:"Imperial Script",letterSize:1.7},DEF=JSON.parse(JSON.stringify(CFG));
 var TX={title:"Lilies for you,\nmy love",titleAr:"زنابق الوادي، إليكِ يا حبيبتي",hint:"refresh, and a new bouquet blooms · scroll down to draw with me",letterH:"A letter, and a birthday",
 letterEn:"Hanane, we are apart, and this is the only way I could think of to reach across it. So I planted you a garden that lives only in code. Every time you open it, the lilies of the valley grow differently, because you are never the same moment twice, and I love every one of them.\n\nI know the flower you love. It is small and bowed, and it keeps its sweetness close, a lot like you. I miss you in the quiet parts of the day most.\n\nThis is your birthday present. It is not much to hold, but everything in it is yours. I will keep adding to it, so come back often.",
 letterAr:"حنان، نحن بعيدان، وهذا الموقع هو الطريقة الوحيدة التي وجدتها لأصل إليكِ. زرعتُ لكِ حديقةً من زنابق الوادي، تنمو كل مرة بشكلٍ مختلف، لأنكِ في كل لحظة جديدة، وأنا أحبكِ في كل واحدة منها.\n\nأشتاق إليكِ في الأوقات الهادئة أكثر من غيرها. هذه هديتكِ في عيد ميلادكِ، وكل ما فيها لكِ. سأظل أضيف إليها، فعودي كثيرًا.",
@@ -189,14 +189,21 @@ requestAnimationFrame(frame);
 addEventListener("pointerdown",e=>{if(!entered||location.hash.slice(1)&&location.hash!=="#home"||e.target.closest("button,a,h1,#pad"))return;var m=(TX.tapMsgs||"").split("\n").filter(Boolean);if(m.length)toast(m[Math.floor(Math.random()*m.length)],2500)});
 
 /* ===== drawing: pointillist lilies, haze, threads, wind, elastic clear ===== */
-var pad=$("#pad"),px=pad.getContext("2d"),oc=document.createElement("canvas"),ocx=oc.getContext("2d"),PW=0,PH=0,PIMG,PP,sprigs=[],strokes=[],HZ=[],BLX=[],BLY=[],BLE=[],drawing=false,acc=0,hacc=0,gap=30,lastP=null,lastM=null,clr=0,gust=0,aura=0,padVis=true,lastT=0;
+var pad=$("#pad"),px=pad.getContext("2d"),oc=document.createElement("canvas"),ocx=oc.getContext("2d"),PW=0,PH=0,PIMG,PP,sprigs=[],strokes=[],HZ=[],BLX=[],BLY=[],BLE=[],drawing=false,acc=0,hacc=0,gap=30,lastP=null,lastM=null,clr=0,gust=0,aura=0,padVis=true,lastT=0,bkc,bkx,SC,scx,SI,S32,baked=0;
 var TINT=[[255,252,240],[255,238,210],[255,226,226],[238,250,226],[255,244,196]],PED2=pack(150,190,110),HS=document.createElement("canvas");
 HS.width=HS.height=128;(function(){var c=HS.getContext("2d"),g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,"rgba(255,228,170,.55)");g.addColorStop(.5,"rgba(255,214,140,.18)");g.addColorStop(1,"rgba(255,214,140,0)");c.fillStyle=g;c.fillRect(0,0,128,128)})();
-function fitPad(){var r=pad.getBoundingClientRect();if(!r.width)return;PW=Math.round(r.width);PH=Math.round(r.height);pad.width=oc.width=PW;pad.height=oc.height=PH;PIMG=ocx.createImageData(PW,PH);PP=new Uint32Array(PIMG.data.buffer)}
+function fitPad(){var r=pad.getBoundingClientRect();if(!r.width)return;PW=Math.round(r.width);PH=Math.round(r.height);pad.width=oc.width=PW;pad.height=oc.height=PH;PIMG=ocx.createImageData(PW,PH);PP=new Uint32Array(PIMG.data.buffer);
+ var ob=bkc;bkc=document.createElement("canvas");bkc.width=PW;bkc.height=PH;bkx=bkc.getContext("2d");if(ob&&ob.width)bkx.drawImage(ob,0,0);
+ SC=document.createElement("canvas");SC.width=PW;SC.height=PH;scx=SC.getContext("2d");SI=scx.createImageData(PW,PH);S32=new Uint32Array(SI.data.buffer)}
 if(window.ResizeObserver)new ResizeObserver(fitPad).observe(pad);addEventListener("resize",fitPad);
 if(window.IntersectionObserver)new IntersectionObserver(e=>{padVis=e[0].isIntersecting}).observe(pad);
 function pdot(x,y,c,r){x=x+.5|0;y=y+.5|0;if(x<2||y<2||x>=PW-2||y>=PH-2)return;var i=y*PW+x;PP[i]=c;if(r>1.2){PP[i-1]=c;PP[i+1]=c;PP[i-PW]=c;PP[i+PW]=c;if(r>1.8){PP[i-PW-1]=c;PP[i-PW+1]=c;PP[i+PW-1]=c;PP[i+PW+1]=c}}}
 function tcol(pal,g,sp,t){var i=Math.max(0,Math.min(pal.length-1,Math.round(Math.max(0,Math.min(1,g))*(pal.length-1)+gauss()*sp))),c=pal[i],k=1+gauss()*.04;return pack(c[0]*k*t[0]/255,c[1]*k*t[1]/255,c[2]*k*t[2]/255)}
+/* old flowers and line are frozen into a static layer, so nothing ever disappears and nothing costs per-frame time */
+function bake(s){var sv=PP,k,X,Y,ph;S32.fill(0);PP=S32;for(k=0;k<s.n;k++){ph=s.th*s.W[k];X=s.X[k];Y=s.Y[k];pdot(s.x+X-Y*ph,s.y+Y+X*ph,s.C[k],s.R[k])}PP=sv;
+ scx.putImageData(SI,0,0);bkx.globalCompositeOperation="source-over";bkx.drawImage(SC,0,0);
+ var R=s.Lr*1.05+22,p3=s.th*.5;bkx.globalCompositeOperation="lighter";bkx.globalAlpha=Math.min(1,.5*CFG.drawGlow);bkx.drawImage(HS,s.x+s.lx-s.ly*p3-R,s.y+s.ly+s.lx*p3-R,R*2,R*2);bkx.globalAlpha=1;bkx.globalCompositeOperation="source-over";baked++}
+function bakeLine(a){if(!bkx||!CFG.showLine||a.length<2)return;bkx.strokeStyle=LINEC;bkx.lineWidth=2;bkx.lineCap=bkx.lineJoin="round";bkx.beginPath();bkx.moveTo(a[0][0],a[0][1]);for(var k=1;k<a.length;k++)bkx.lineTo(a[k][0],a[k][1]);bkx.stroke();baked++}
 function addSprig(x,y,ang){
  var D=CFG.dots,r1=dr,k=1+Math.floor(Math.random()*CFG.sprigBells),a=ang+(Math.random()<.5?-1:1)*Math.PI/2+rnd(-.4,.4),Lr=(24+k*13+rnd(0,16))*CFG.size,cv=rnd(-.6,.6),ca=Math.cos(a),sa=Math.sin(a),X=[],Y=[],Wt=[],C=[],R=[],RK=[],BA=[],i,j,q;
  function put(dx,dy,w,c,r){X.push(dx);Y.push(dy);Wt.push(w);C.push(c);R.push(r)}
@@ -214,21 +221,21 @@ function addSprig(x,y,ang){
    put(ax+r*1.15*(fx*ct-fy*st),ay+r*1.15*(fx*st+fy*ct),tt,col,r1())}}
  var lx=ca*Lr*.5,ly=sa*Lr*.5;
  sprigs.push({x:x,y:y,lx:lx,ly:ly,cx:x+lx,cy:y+ly,Lr:Lr,t:performance.now(),n:X.length,X:Float32Array.from(X),Y:Float32Array.from(Y),W:Float32Array.from(Wt),C:Uint32Array.from(C),R:Float32Array.from(R),BA:Float32Array.from(BA),ph:rnd(0,6.3),th:0,om:0});
- while(sprigs.length>CFG.maxFlowers)sprigs.shift()}
+ while(sprigs.length>CFG.maxFlowers){var fz=sprigs.shift();if(S32)bake(fz)}}
 function poke(x,y,vx){vx=Math.max(-40,Math.min(40,vx));sprigs.forEach(s=>{var d=Math.hypot(s.cx-x,s.cy-y);if(d<80)s.om+=vx*.06*(1-d/80)})}
 var pt=e=>{var r=pad.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 pad.onpointerdown=e=>{drawing=true;try{pad.setPointerCapture(e.pointerId)}catch(_){}lastP=pt(e);strokes.push([lastP]);addSprig(lastP[0],lastP[1],-1.57);acc=0;hacc=0};
 pad.onpointermove=e=>{var p=pt(e);if(!drawing){if(lastM)poke(p[0],p[1],(p[0]-lastM[0])*1.5);lastM=p;return}
  var dx=p[0]-lastP[0],dy=p[1]-lastP[1],dd=Math.hypot(dx,dy);if(dd<1)return;poke(p[0],p[1],dx*1.5);strokes[strokes.length-1].push(p);
- if(strokes.length>1&&strokes.reduce((a,s)=>a+s.length,0)>5000)strokes.shift();
+ if(strokes.length>1&&strokes.reduce((a,s)=>a+s.length,0)>1500)bakeLine(strokes.shift());else if(strokes.length===1&&strokes[0].length>1500){var s0=strokes[0];bakeLine(s0.slice(0,1200));s0.splice(0,1199)}
  hacc+=dd;if(hacc>=26){hacc=0;HZ.push({x:p[0],y:p[1],t:performance.now()});if(HZ.length>160)HZ.shift()}
  acc+=dd;if(acc>=gap){acc=0;gap=rnd(40,76)*CFG.spacing;addSprig(p[0],p[1],Math.atan2(dy,dx))}lastP=p};
 pad.onpointerup=pad.onpointercancel=()=>{if(drawing)gust=1;drawing=false};
 pad.onpointerleave=()=>{lastM=null};
-$("#clr").onclick=()=>{if(sprigs.length&&!clr)clr=performance.now()};
+$("#clr").onclick=()=>{if((sprigs.length||baked)&&!clr)clr=performance.now()};
 (function loop(now){requestAnimationFrame(loop);if(!padVis||!PP)return;
  var dt=Math.min(.033,(now-lastT)/1000||.016),T=now/1000,gk=1,i,k;lastT=now;
- zz=1;if(clr){var ck=Math.max(0,(now-clr)/1000),z=1;if(ck>=1.25){sprigs=[];strokes=[];HZ=[];clr=0}else{if(ck<.55){var x=ck/.55;z=1+.1*(Math.pow(2,-10*x)*Math.sin((x*10-.75)*2.0944)+1)}else{gk=1-sm((ck-.55)/.7);z=1+.1*gk}zz=z}}
+ zz=1;if(clr){var ck=Math.max(0,(now-clr)/1000),z=1;if(ck>=1.25){sprigs=[];strokes=[];HZ=[];clr=0;bkx.clearRect(0,0,PW,PH);baked=0}else{if(ck<.55){var x=ck/.55;z=1+.1*(Math.pow(2,-10*x)*Math.sin((x*10-.75)*2.0944)+1)}else{gk=1-sm((ck-.55)/.7);z=1+.1*gk}zz=z}}
  gust*=Math.exp(-dt*.8);aura+=((drawing?1:0)-aura)*Math.min(1,dt*(drawing?8:2.5));
  PP.fill(0);BLX.length=BLY.length=BLE.length=0;
  for(i=0;i<sprigs.length;i++){var s=sprigs[i],e=Math.min(1,(now-s.t)/(CFG.drawBloom*1000));e=e*e*(3-2*e)*gk;s.e=e;if(e<.01)continue;var ez=e*zz;
@@ -236,6 +243,7 @@ $("#clr").onclick=()=>{if(sprigs.length&&!clr)clr=performance.now()};
   for(k=0;k<s.n;k++){var ph=s.th*s.W[k],X=s.X[k]*ez,Y=s.Y[k]*ez;pdot(s.x+X-Y*ph,s.y+Y+X*ph,s.C[k],s.R[k])}
   for(k=0;k<s.BA.length;k+=3){var ph2=s.th*s.BA[k+2],X2=s.BA[k]*ez,Y2=s.BA[k+1]*ez;BLX.push(s.x+X2-Y2*ph2);BLY.push(s.y+Y2+X2*ph2);BLE.push(e)}}
  ocx.putImageData(PIMG,0,0);px.clearRect(0,0,PW,PH);
+ if(baked){px.globalAlpha=gk;px.drawImage(bkc,0,0);px.globalAlpha=1}
  px.globalCompositeOperation="lighter";
  for(i=0;i<sprigs.length;i++){var s=sprigs[i];if(s.e<.01)continue;var ph3=s.th*.5,R=s.Lr*1.05+22,hx=s.x+s.lx-s.ly*ph3,hy=s.y+s.ly+s.lx*ph3;px.globalAlpha=Math.min(1,.5*CFG.drawGlow*s.e*(.8+.2*Math.sin(T*1.2+s.ph)));px.drawImage(HS,hx-R,hy-R,R*2,R*2)}
  for(i=0;i<HZ.length;i++){var h=HZ[i];px.globalAlpha=Math.min(.22,(now-h.t)/1500*.22)*gk*CFG.drawGlow;px.drawImage(HS,h.x-34,h.y-34,68,68)}
@@ -252,6 +260,9 @@ function hx(h){var m=/^#?([0-9a-f]{6})$/i.exec(h||"");if(!m)return null;var n=pa
 function applyCfg(){
  var c=k=>CFG[k]!==DEF[k]&&hx(CFG[k]),g=c("gold"),i=c("ink"),n=c("nightBg"),d=c("dayBg"),lt=a=>a.map(v=>Math.round(v+(255-v)*.2)),
  css=":root{--grain:"+CFG.grain+";--dimbg:"+CFG.dimBg+"}body{font-size:"+CFG.fontSize+"px}";
+ var lf=CFG.letterFont||"Pinyon Script",ls=+CFG.letterSize||1.7,ff="font-family:'"+lf+"','Pinyon Script',cursive;";
+ css+="#p-letter .card:not(.ar),#p-writings .w p:not(.ar){"+ff+"font-size:"+ls+"rem;line-height:1.6}#p-writings .w h3:not(.ar){"+ff+"font-size:"+ls*1.2+"rem}#p-letter .card.ar,#p-writings .w p.ar{font-size:"+ls*.92+"rem;line-height:2}";
+ if(lf!==applyCfg.f){applyCfg.f=lf;var fl=document.getElementById("fnt")||document.head.appendChild(Object.assign(document.createElement("link"),{id:"fnt",rel:"stylesheet"}));fl.href="https://fonts.googleapis.com/css2?family="+lf.replace(/ /g,"+")+"&display=swap"}
  if(g)css+=":root{--gold:rgb("+g+")}:root[data-theme=day]{--gold:rgb("+lt(g)+")}";
  if(i)css+=":root,:root[data-theme=day]{--ink:rgb("+i+")}";
  if(n)css+=":root{--bg:rgb("+n+")}";

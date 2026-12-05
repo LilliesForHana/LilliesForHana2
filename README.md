@@ -32,3 +32,10 @@ Changes made in the admin appear on an open site by themselves (settings) or on 
 - `site/settings`  numbers, colors and switches from the admin tabs
 - `site/content`   website texts
 - `notes/*`        writings
+
+## Admin extras
+
+- **Live preview**: the frame at the top of `admin.html` shows every change instantly, before you save.
+- **Download site.json**: if Firestore is ever unreachable, press this button in the admin and put the file next to
+  `index.html` in the repo. The site reads it as a fallback (Firestore values win when Firestore works).
+  It holds settings and texts; writings live only in Firestore.

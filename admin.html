@@ -27,6 +27,7 @@ button.on{background:var(--gold);color:#1a1006}
 .tabs{display:flex;gap:.2rem;flex-wrap:wrap;margin:.6rem 0 1rem}.tabs button{margin:0 .3rem .4rem 0;padding:.15em 1em;font-size:.98rem}
 .lb{display:block;color:var(--dim);font-size:.92rem;margin-top:.6rem}
 .w{border-top:1px solid rgba(217,164,65,.2);padding-top:.5rem;margin-top:.7rem}
+#pvbox{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid rgba(217,164,65,.25);margin:0 0 14px;padding-bottom:6px}#pvbox summary{cursor:pointer;color:var(--gold)}#pv{width:100%;height:36vh;min-height:230px;border:1px solid rgba(217,164,65,.3);border-radius:6px;background:#000;display:block}
 #bar{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--bg) 35%);padding:26px 18px calc(14px + env(safe-area-inset-bottom,0px));text-align:center}
 #st{min-height:1.5em;font-size:.98rem}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -42,12 +43,15 @@ button.on{background:var(--gold);color:#1a1006}
 <div id="app" hidden>
 <p id="diag" style="color:var(--dim);margin:.2rem 0"></p>
 <div class="tabs" id="tabs"></div>
+<details id="pvbox" open><summary>Live preview <span style="color:var(--dim);font-size:.9rem">(shows changes before you save)</span></summary>
+<div class="tabs" id="pvnav"><button data-h="home">Home</button><button data-h="letter">Letter</button><button data-h="writings">Writings</button><button data-h="draw">Draw</button></div>
+<iframe id="pv" src="index.html?preview=1" title="Live preview"></iframe></details>
 <div id="panels"></div>
 <button id="out">Log out</button>
 </div>
-<p style="color:var(--dim);font-size:.85rem;margin-top:2rem">admin build 5</p>
+<p style="color:var(--dim);font-size:.85rem;margin-top:2rem">admin build 6</p>
 </main>
-<div id="bar" hidden><div id="st" role="status"></div><button id="save">Save</button><button id="reset">Restore defaults</button></div>
+<div id="bar" hidden><div id="st" role="status"></div><button id="save">Save</button><button id="reset">Restore defaults</button><button id="dl">Download site.json</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
@@ -56,14 +60,14 @@ button.on{background:var(--gold);color:#1a1006}
 var $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 var CFG0={code:"Imissyou",autoMusic:true,vol:.8,gold:"#d9a441",ink:"#f3e6c4",nightBg:"#07060a",dayBg:"#2b1a0e",fontSize:19,grain:.34,dimBg:.3,
  stems:13,height:1,bells:1,sparks:160,bloom:1,sway:1,glow:1,petal:"#ffffff",
- dots:3,dotBig:.28,size:1,sprigBells:5,maxFlowers:14,spacing:1,drawBloom:.9,wind:1,drawGlow:1,showLine:true,lineColor:"#96b45a",threads:true,padH:60,letterFont:"Imperial Script",letterSize:1.7};
+ dots:3,dotBig:.28,size:1,sprigBells:5,maxFlowers:200,spacing:1,drawBloom:.9,wind:1,drawGlow:1,showLine:true,lineColor:"#96b45a",threads:true,padH:60,letterFont:"Imperial Script",letterSize:1.7};
 var CFG=Object.assign({},CFG0);
 var FONTS=["Imperial Script","Pinyon Script","Great Vibes","Italianno","Mrs Saint Delafield","Petit Formal Script","Tangerine","Allura"];
 /* [key, label, type, min, max, step] */
 var SCHEMA=[
  {g:"Look",i:[["gold","Accent color","color"],["ink","Text color","color"],["nightBg","Night background","color"],["dayBg","Day background","color"],["fontSize","Text size (px)","range",14,28,1],["grain","Film grain","range",0,.8,.02],["dimBg","Bouquet brightness on other pages","range",0,1,.05],["letterFont","Letter and writings font","select",FONTS],["letterSize","Letter text size (rem)","range",1,3,.05]]},
  {g:"Bouquet",i:[["stems","Number of stems","range",3,24,1],["height","Stem height","range",.5,1.4,.05],["bells","Bells per stem","range",.5,1.6,.05],["petal","Petal tint","color"],["bloom","Growing speed","range",.3,3,.1],["sway","Sway","range",0,4,.1],["glow","Golden glow","range",0,2.5,.1],["sparks","Fireflies","range",0,400,10]]},
- {g:"Drawing",i:[["dots","Dot density (more dots, fuller flowers)","range",.5,5,.1],["dotBig","Chunky dots (0 = finest)","range",0,1,.02],["size","Flower size","range",.5,2,.05],["sprigBells","Most bells on one sprig","range",1,8,1],["spacing","Space between sprigs","range",.4,3,.05],["maxFlowers","Swaying flowers (older ones freeze in place, none disappear)","range",3,60,1],["drawBloom","Bloom time (seconds)","range",.2,3,.1],["wind","Wind","range",0,4,.1],["drawGlow","Glow","range",0,2.5,.1],["padH","Drawing area height (vh)","range",30,90,1],["showLine","Show the green line","check"],["lineColor","Line color","color"],["threads","Show the golden threads","check"]]},
+ {g:"Drawing",i:[["dots","Dot density (more dots, fuller flowers)","range",.5,5,.1],["dotBig","Chunky dots (0 = finest)","range",0,1,.02],["size","Flower size","range",.5,2,.05],["sprigBells","Most bells on one sprig","range",1,8,1],["spacing","Space between sprigs","range",.4,3,.05],["maxFlowers","Most flowers on the page (they all keep swaying)","range",20,600,10],["drawBloom","Bloom time (seconds)","range",.2,3,.1],["wind","Wind","range",0,4,.1],["drawGlow","Glow","range",0,2.5,.1],["padH","Drawing area height (vh)","range",30,90,1],["showLine","Show the green line","check"],["lineColor","Line color","color"],["threads","Show the golden threads","check"]]},
  {g:"Sound and gate",i:[["autoMusic","Start the music when she enters","check"],["vol","Music volume","range",0,1,.05],["code","Secret code","text"]]}
 ];
 var TX0={title:"Lilies for you,\nmy love",titleAr:"زنابق الوادي، إليكِ يا حبيبتي",hint:"refresh, and a new bouquet blooms · scroll down to draw with me",letterH:"A letter, and a birthday",
@@ -105,9 +109,14 @@ $("#panels").innerHTML=SCHEMA.map((g,i)=>"<div id=pn"+i+" hidden></div>").join("
 function show(i){tab=i;document.querySelectorAll("#panels>div").forEach((p,j)=>p.hidden=j!==i);document.querySelectorAll("#tabs button").forEach((b,j)=>b.classList.toggle("on",j===i));$("#bar").hidden=i>NT;$("#reset").hidden=i>=NT;say("")}
 $("#tabs").onclick=e=>{if(e.target.dataset.tab)show(+e.target.dataset.tab)};
 
+/* live preview: the page in the frame follows every change instantly, before saving */
+var pq=0;function pvSend(){if(pq)return;pq=requestAnimationFrame(()=>{pq=0;var w=$("#pv").contentWindow;if(w)w.postMessage({k:"all",cfg:CFG,tx:TX},"*")})}
+$("#pv").onload=()=>setTimeout(pvSend,150);
+$("#pvnav").onclick=e=>{var h=e.target.dataset.h;if(h){try{$("#pv").contentWindow.location.hash=h}catch(_){}}};
+$("#dl").onclick=()=>{var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({cfg:CFG,tx:TX},null,1)],{type:"application/json"}));a.download="site.json";a.click();say("Downloaded. Put site.json next to index.html in your repo.")};
 /* settings controls */
-$("#panels").addEventListener("input",e=>{var el=e.target,k=el.dataset.k;if(!k)return;CFG[k]=el.type==="checkbox"?el.checked:el.type==="range"?+el.value:el.value;var o=el.parentNode.querySelector("output");if(o)o.textContent=el.value;say("Not saved yet.")});
-$("#reset").onclick=()=>{Object.keys(CFG0).forEach(k=>{if(SCHEMA[tab].i.some(it=>it[0]===k))CFG[k]=CFG0[k]});buildCfg();say("Defaults restored for this tab. Press Save to apply.")};
+$("#panels").addEventListener("input",e=>{var el=e.target,k=el.dataset.k;if(el.dataset.t){TX[el.dataset.t]=el.value;say("Not saved yet.");return pvSend()}if(!k)return;pvSend();CFG[k]=el.type==="checkbox"?el.checked:el.type==="range"?+el.value:el.value;var o=el.parentNode.querySelector("output");if(o)o.textContent=el.value;say("Not saved yet.")});
+$("#reset").onclick=()=>{Object.keys(CFG0).forEach(k=>{if(SCHEMA[tab].i.some(it=>it[0]===k))CFG[k]=CFG0[k]});buildCfg();pvSend();say("Defaults restored for this tab. Press Save to apply.")};
 $("#save").onclick=()=>{
  if(tab<NT)wr(db.doc("site/settings").set(CFG,{merge:true}),()=>say("Saved. An open site updates by itself."));
  else{var o={};document.querySelectorAll("[data-t]").forEach(t=>o[t.dataset.t]=t.value);wr(db.doc("site/content").set(o,{merge:true}),()=>{Object.assign(TX,o);buildNotes();say("Saved. An open site updates by itself.")})}};
@@ -133,7 +142,7 @@ auth.onAuthStateChanged(u=>{$("#login").hidden=!!u;$("#app").hidden=!u;if(!u){$(
  setTimeout(()=>{if(!dn){dg.style.color="#e9a0a0";dg.textContent=who+"Firestore is not answering. "+(PM||"Still checking the connection…")}},6000);
  if(loaded){show(tab);return}loaded=true;
  Promise.all([db.doc("site/settings").get(),db.doc("site/content").get()]).then(r=>{if(r[0].exists)Object.assign(CFG,r[0].data());if(r[1].exists){Object.assign(TX,r[1].data());seeded=!!r[1].data().seeded}
-  buildCfg();buildTx();buildNotes();show(0)},e=>{buildCfg();buildTx();buildNotes();show(0);fail(e)});
+  buildCfg();buildTx();buildNotes();show(0);pvSend()},e=>{buildCfg();buildTx();buildNotes();show(0);pvSend();fail(e)});
  db.collection("notes").orderBy("ts").onSnapshot(s=>{notes=s.docs.map(d=>Object.assign({id:d.id},d.data()));buildNotes()},fail)});
 </script>
 </body>

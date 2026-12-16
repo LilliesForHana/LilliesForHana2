@@ -57,3 +57,9 @@ Flowers on the draw page grow out of the line you draw: the stem rises first, th
 In `admin.html`, Drawing tab: **Growing time** sets how long a flower takes, **Drawing style** picks the look
 (Dots, Hearts, ASCII, Binary, 8-bit, Stitch, Watercolor, Stars, Sketch, Bubbles), and **Let her switch the style** shows
 a row of style buttons under the drawing so she can change it herself. Changing the style restyles every flower already drawn.
+
+## Playlist on the site, and finer art
+
+- When the playlist has songs, a **♫** button appears in the top bar. It opens a scrollable list with the song names you typed in the admin.
+  Tap a song to play it; tap "Soft ambient" to go back to the built-in music. Use **Rename** in the admin's Playlist tab to change a name.
+- **Style detail size** (admin, Drawing tab) makes the ASCII, Binary, 8-bit, Hearts and other styles finer or chunkier. Smaller values show the flower shape more clearly.

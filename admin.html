@@ -49,7 +49,7 @@ button.on{background:var(--gold);color:#1a1006}
 <div id="panels"></div>
 <button id="out">Log out</button>
 </div>
-<p style="color:var(--dim);font-size:.85rem;margin-top:2rem">admin build 8</p>
+<p style="color:var(--dim);font-size:.85rem;margin-top:2rem">admin build 10</p>
 </main>
 <div id="bar" hidden><div id="st" role="status"></div><button id="save">Save</button><button id="reset">Restore defaults</button><button id="dl">Download site.json</button></div>
 
@@ -60,15 +60,15 @@ button.on{background:var(--gold);color:#1a1006}
 var $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 var CFG0={code:"Imissyou",autoMusic:true,vol:.8,gold:"#d9a441",ink:"#f3e6c4",nightBg:"#07060a",dayBg:"#2b1a0e",fontSize:19,grain:.34,dimBg:.3,
  stems:13,height:1,bells:1,sparks:160,bloom:1,sway:1,glow:1,petal:"#ffffff",
- dots:3,dotBig:.28,size:1,sprigBells:5,maxFlowers:200,spacing:1,drawBloom:.9,wind:1,drawGlow:1,showLine:true,lineColor:"#96b45a",threads:true,padH:60,letterFont:"Imperial Script",letterSize:1.7};
-var CFG=Object.assign({},CFG0);
+ dots:3,dotBig:.28,size:1,sprigBells:5,maxFlowers:200,spacing:1,drawBloom:2.4,wind:1,drawGlow:1,showLine:true,lineColor:"#96b45a",threads:true,padH:60,letterFont:"Imperial Script",letterSize:1.7,musicMode:"Built-in ambient",shuffle:false,drawStyle:"Dots",styleChips:true};
+var CFG=Object.assign({},CFG0);CFG.playlist=[];
 var FONTS=["Imperial Script","Pinyon Script","Great Vibes","Italianno","Mrs Saint Delafield","Petit Formal Script","Tangerine","Allura"];
 /* [key, label, type, min, max, step] */
 var SCHEMA=[
  {g:"Look",i:[["gold","Accent color","color"],["ink","Text color","color"],["nightBg","Night background","color"],["dayBg","Day background","color"],["fontSize","Text size (px)","range",14,28,1],["grain","Film grain","range",0,.8,.02],["dimBg","Bouquet brightness on other pages","range",0,1,.05],["letterFont","Letter and writings font","select",FONTS],["letterSize","Letter text size (rem)","range",1,3,.05]]},
  {g:"Bouquet",i:[["stems","Number of stems","range",3,24,1],["height","Stem height","range",.5,1.4,.05],["bells","Bells per stem","range",.5,1.6,.05],["petal","Petal tint","color"],["bloom","Growing speed","range",.3,3,.1],["sway","Sway","range",0,4,.1],["glow","Golden glow","range",0,2.5,.1],["sparks","Fireflies","range",0,400,10]]},
- {g:"Drawing",i:[["dots","Dot density (more dots, fuller flowers)","range",.5,5,.1],["dotBig","Chunky dots (0 = finest)","range",0,1,.02],["size","Flower size","range",.5,2,.05],["sprigBells","Most bells on one sprig","range",1,8,1],["spacing","Space between sprigs","range",.4,3,.05],["maxFlowers","Most flowers on the page (they all keep swaying)","range",20,600,10],["drawBloom","Bloom time (seconds)","range",.2,3,.1],["wind","Wind","range",0,4,.1],["drawGlow","Glow","range",0,2.5,.1],["padH","Drawing area height (vh)","range",30,90,1],["showLine","Show the green line","check"],["lineColor","Line color","color"],["threads","Show the golden threads","check"]]},
- {g:"Sound and gate",i:[["autoMusic","Start the music when she enters","check"],["vol","Music volume","range",0,1,.05],["code","Secret code","text"]]}
+ {g:"Drawing",i:[["drawStyle","Drawing style","select",["Dots","Hearts","ASCII","Binary","8-bit","Stitch","Watercolor","Stars","Sketch","Bubbles"]],["styleChips","Let her switch the style on the draw page","check"],["dots","Dot density (more dots, fuller flowers)","range",.5,5,.1],["dotBig","Chunky dots (0 = finest)","range",0,1,.02],["size","Flower size","range",.5,2,.05],["sprigBells","Most bells on one sprig","range",1,8,1],["spacing","Space between sprigs","range",.4,3,.05],["maxFlowers","Most flowers on the page (they all keep swaying)","range",20,600,10],["drawBloom","Growing time of each flower (seconds)","range",.4,8,.1],["wind","Wind","range",0,4,.1],["drawGlow","Glow","range",0,2.5,.1],["padH","Drawing area height (vh)","range",30,90,1],["showLine","Show the green line","check"],["lineColor","Line color","color"],["threads","Show the golden threads","check"]]},
+ {g:"Sound and gate",i:[["autoMusic","Start the music when she enters","check"],["vol","Music volume","range",0,1,.05],["musicMode","Background music (add songs in the Playlist tab)","select",["Built-in ambient","My playlist"]],["shuffle","Shuffle the playlist","check"],["code","Secret code","text"]]}
 ];
 var TX0={title:"Lilies for you,\nmy love",titleAr:"زنابق الوادي، إليكِ يا حبيبتي",hint:"refresh, and a new bouquet blooms · scroll down to draw with me",letterH:"A letter, and a birthday",
 letterEn:"Hanane, we are apart, and this is the only way I could think of to reach across it. So I planted you a garden that lives only in code. Every time you open it, the lilies of the valley grow differently, because you are never the same moment twice, and I love every one of them.\n\nI know the flower you love. It is small and bowed, and it keeps its sweetness close, a lot like you. I miss you in the quiet parts of the day most.\n\nThis is your birthday present. It is not much to hold, but everything in it is yours. I will keep adding to it, so come back often.",
@@ -103,10 +103,11 @@ function buildNotes(){var S=names();$("#nS").innerHTML=S.map((s,i)=>"<option val
  $("#aList").innerHTML=notes.map(n=>"<div class=w><b>"+esc(n.t)+"</b> <span class=lb style='display:inline'>"+esc(S[n.s]||"")+"</span><br><button data-e='"+n.id+"'>Edit</button><button data-d='"+n.id+"'>Delete</button></div>").join("")||"<p style='color:var(--dim)'>No writings yet.</p>"}
 
 /* skeleton */
-$("#tabs").innerHTML=SCHEMA.map((g,i)=>"<button data-tab="+i+">"+g.g+"</button>").join("")+"<button data-tab="+NT+">Texts</button><button data-tab="+(NT+1)+">Writings</button>";
+$("#tabs").innerHTML=SCHEMA.map((g,i)=>"<button data-tab="+i+">"+g.g+"</button>").join("")+"<button data-tab="+NT+">Texts</button><button data-tab="+(NT+1)+">Writings</button><button data-tab="+(NT+2)+">Playlist</button>";
 $("#panels").innerHTML=SCHEMA.map((g,i)=>"<div id=pn"+i+" hidden></div>").join("")+"<div id=pn"+NT+" hidden></div>"+
-"<div id=pn"+(NT+1)+" hidden><div class=card><h3>Writing</h3><input id=nT placeholder=Title><select id=nS></select><textarea id=nB rows=6 placeholder='Write here, Arabic or English'></textarea><button id=nAdd>Publish</button><button id=nCancel hidden>Cancel edit</button></div><div class=card><h3>All writings</h3><button id=imp hidden>Import the starter writings</button><div id=aList></div></div></div>";
-function show(i){tab=i;document.querySelectorAll("#panels>div").forEach((p,j)=>p.hidden=j!==i);document.querySelectorAll("#tabs button").forEach((b,j)=>b.classList.toggle("on",j===i));$("#bar").hidden=i>NT;$("#reset").hidden=i>=NT;say("")}
+"<div id=pn"+(NT+1)+" hidden><div class=card><h3>Writing</h3><input id=nT placeholder=Title><select id=nS></select><textarea id=nB rows=6 placeholder='Write here, Arabic or English'></textarea><button id=nAdd>Publish</button><button id=nCancel hidden>Cancel edit</button></div><div class=card><h3>All writings</h3><button id=imp hidden>Import the starter writings</button><div id=aList></div></div></div>"+
+"<div id=pn"+(NT+2)+" hidden><div class=card><h3>Playlist</h3><p class=lb style='line-height:1.5;margin:0 0 .5rem'>Add songs as links to audio files (mp3, m4a, ogg or wav). Easiest: upload your songs into a folder named <b>music</b> in your GitHub repository, then use a link like <b>music/song.mp3</b>. YouTube and Spotify links cannot play here. To use the playlist, set Background music to My playlist in the Sound and gate tab, then Save.</p><label class=lb>Pick a file from your computer (this only fills the boxes below; it does not upload the song)</label><input id=pF type=file accept='audio/*'><label class=lb>Song name</label><input id=pT placeholder='Song name'><label class=lb>File link</label><input id=pU placeholder='music/song.mp3 or https://...'><button id=pAdd>Add to playlist</button></div><div class=card><h3>Songs</h3><div id=pL></div><button id=pS>Stop test</button></div></div>";
+function show(i){tab=i;document.querySelectorAll("#panels>div").forEach((p,j)=>p.hidden=j!==i);document.querySelectorAll("#tabs button").forEach((b,j)=>b.classList.toggle("on",j===i));$("#bar").hidden=i===NT+1;$("#reset").hidden=i>=NT;say("")}
 $("#tabs").onclick=e=>{if(e.target.dataset.tab)show(+e.target.dataset.tab)};
 
 /* live preview: the page in the frame follows every change instantly, before saving */
@@ -118,7 +119,7 @@ $("#dl").onclick=()=>{var a=document.createElement("a");a.href=URL.createObjectU
 $("#panels").addEventListener("input",e=>{var el=e.target,k=el.dataset.k;if(el.dataset.t){TX[el.dataset.t]=el.value;say("Not saved yet.");return pvSend()}if(!k)return;pvSend();CFG[k]=el.type==="checkbox"?el.checked:el.type==="range"?+el.value:el.value;var o=el.parentNode.querySelector("output");if(o)o.textContent=el.value;say("Not saved yet.")});
 $("#reset").onclick=()=>{Object.keys(CFG0).forEach(k=>{if(SCHEMA[tab].i.some(it=>it[0]===k))CFG[k]=CFG0[k]});buildCfg();pvSend();say("Defaults restored for this tab. Press Save to apply.")};
 $("#save").onclick=()=>{
- if(tab<NT)wr(db.doc("site/settings").set(CFG,{merge:true}),()=>say("Saved. An open site updates by itself."));
+ if(tab<NT||tab===NT+2)wr(db.doc("site/settings").set(CFG,{merge:true}),()=>say("Saved. An open site updates by itself."));
  else{var o={};document.querySelectorAll("[data-t]").forEach(t=>o[t.dataset.t]=t.value);wr(db.doc("site/content").set(o,{merge:true}),()=>{Object.assign(TX,o);buildNotes();say("Saved. An open site updates by itself.")})}};
 
 /* writings */
@@ -132,6 +133,19 @@ $("#aList").onclick=e=>{var d=e.target.dataset||{};
  if(d.d&&confirm("Delete this writing for good?"))db.collection("notes").doc(d.d).delete().then(()=>say("Deleted."),fail)};
 $("#imp").onclick=()=>{var b=db.batch();NOTES.forEach((n,i)=>b.set(db.collection("notes").doc(),Object.assign({ts:firebase.firestore.Timestamp.fromMillis(Date.now()+i)},n)));b.set(db.doc("site/content"),{seeded:true},{merge:true});b.commit().then(()=>{seeded=true;say("Starter writings imported.")},fail)};
 
+/* playlist */
+var TA=null;
+function buildPl(){var L=CFG.playlist=Array.isArray(CFG.playlist)?CFG.playlist:[];$("#pL").innerHTML=L.map((t,i)=>"<div class=w><b>"+(i+1)+". "+esc(t.t||"Untitled")+"</b><br><span class=lb style='display:inline'>"+esc(t.u)+"</span><br><button data-pu="+i+">Up</button><button data-pd="+i+">Down</button><button data-pp="+i+">Test</button><button data-px="+i+">Delete</button></div>").join("")||"<p style='color:var(--dim)'>No songs yet.</p>"}
+function stopTest(){if(TA){TA.pause();TA=null}}
+$("#pF").onchange=e=>{var f=e.target.files[0];if(!f)return;var n=f.name.replace(/\s+/g,"-");$("#pT").value=f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ");$("#pU").value="music/"+n;say("Now upload "+n+" into the music folder of your GitHub repository"+(n!==f.name?" (rename it so spaces become dashes)":"")+".")};
+$("#pAdd").onclick=()=>{var u=$("#pU").value.trim(),t=$("#pT").value.trim();if(!u)return say("Add the file link first.",1);buildPl();CFG.playlist.push({t:t||u.split("/").pop(),u:u});$("#pT").value=$("#pU").value=$("#pF").value="";buildPl();pvSend();say("Added. Press Save to apply.")};
+$("#pS").onclick=()=>{stopTest();say("")};
+$("#pL").onclick=e=>{var d=e.target.dataset,L=CFG.playlist,i;
+ if(d.pu!==undefined){i=+d.pu;if(i>0)L.splice(i-1,2,L[i],L[i-1])}
+ else if(d.pd!==undefined){i=+d.pd;if(i<L.length-1)L.splice(i,2,L[i+1],L[i])}
+ else if(d.px!==undefined)L.splice(+d.px,1);
+ else if(d.pp!==undefined){stopTest();var t=L[+d.pp];TA=new Audio(t.u);TA.play().then(()=>say("Playing: "+(t.t||t.u))).catch(()=>say("This link does not play. Check the file name and that the file is uploaded.",1));return}
+ else return;buildPl();say("Not saved yet.")};
 /* auth + load */
 $("#aIn").onclick=()=>{$("#lerr").textContent="";auth.signInWithEmailAndPassword($("#aE").value.trim(),$("#aP").value).catch(e=>$("#lerr").textContent=why(e))};
 if(location.protocol==="file:")$("#lerr").textContent="Open this page from your website address. Firebase login does not work from a file on your computer.";
@@ -142,7 +156,7 @@ auth.onAuthStateChanged(u=>{$("#login").hidden=!!u;$("#app").hidden=!u;if(!u){$(
  setTimeout(()=>{if(!dn){dg.style.color="#e9a0a0";dg.textContent=who+"Firestore is not answering. "+(PM||"Still checking the connection…")}},6000);
  if(loaded){show(tab);return}loaded=true;
  Promise.all([db.doc("site/settings").get(),db.doc("site/content").get()]).then(r=>{if(r[0].exists)Object.assign(CFG,r[0].data());if(r[1].exists){Object.assign(TX,r[1].data());seeded=!!r[1].data().seeded}
-  buildCfg();buildTx();buildNotes();show(0);pvSend()},e=>{buildCfg();buildTx();buildNotes();show(0);pvSend();fail(e)});
+  buildCfg();buildTx();buildNotes();buildPl();show(0);pvSend()},e=>{buildCfg();buildTx();buildNotes();buildPl();show(0);pvSend();fail(e)});
  db.collection("notes").orderBy("ts").onSnapshot(s=>{notes=s.docs.map(d=>Object.assign({id:d.id},d.data()));buildNotes()},fail)});
 </script>
 </body>

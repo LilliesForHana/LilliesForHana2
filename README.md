@@ -39,3 +39,21 @@ Changes made in the admin appear on an open site by themselves (settings) or on 
 - **Download site.json**: if Firestore is ever unreachable, press this button in the admin and put the file next to
   `index.html` in the repo. The site reads it as a fallback (Firestore values win when Firestore works).
   It holds settings and texts; writings live only in Firestore.
+
+## Music playlist
+
+The built-in ambient music stays the default. To add your own songs:
+
+1. Put your audio files (mp3, m4a, ogg or wav) in the `music` folder of this repo and push.
+   Use file names without spaces, for example `my-song.mp3`.
+2. In `admin.html`, open the **Playlist** tab, add each song (name and link such as `music/my-song.mp3`) and use the Test button.
+3. In the **Sound and gate** tab set **Background music** to **My playlist** (optionally Shuffle) and press **Save**.
+
+YouTube and Spotify links cannot be played; they are not audio files. If the playlist is empty or not selected, the ambient music plays.
+
+## Drawing styles and growth
+
+Flowers on the draw page grow out of the line you draw: the stem rises first, then the leaves unfurl, then the bells open.
+In `admin.html`, Drawing tab: **Growing time** sets how long a flower takes, **Drawing style** picks the look
+(Dots, Hearts, ASCII, Binary, 8-bit, Stitch, Watercolor, Stars, Sketch, Bubbles), and **Let her switch the style** shows
+a row of style buttons under the drawing so she can change it herself. Changing the style restyles every flower already drawn.

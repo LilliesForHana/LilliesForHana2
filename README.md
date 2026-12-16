@@ -63,3 +63,8 @@ a row of style buttons under the drawing so she can change it herself. Changing 
 - When the playlist has songs, a **♫** button appears in the top bar. It opens a scrollable list with the song names you typed in the admin.
   Tap a song to play it; tap "Soft ambient" to go back to the built-in music. Use **Rename** in the admin's Playlist tab to change a name.
 - **Style detail size** (admin, Drawing tab) makes the ASCII, Binary, 8-bit, Hearts and other styles finer or chunkier. Smaller values show the flower shape more clearly.
+
+## Hand-drawn style
+
+A new drawing style, **Hand-drawn**, draws each flower with pencil/chalk-like outlines and soft color washes.
+Pick it in `admin.html` (Drawing tab, Drawing style) or from the buttons under the draw pad.

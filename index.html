@@ -68,6 +68,10 @@ footer{position:relative;z-index:5;text-align:center;padding:30px 20px 60px;colo
 #toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom,0px));transform:translate(-50%,40px);opacity:0;z-index:80;background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--gold);padding:14px 22px;border-radius:8px;max-width:88vw;text-align:center;transition:.6s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .chips{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center;margin:.8rem 0 0}.chips button{margin:0;padding:.08em .85em;font-size:.88rem}.chips button.on{background:var(--gold);color:#1a1006}
+@media(max-width:640px){#mus,#nxt,#tg{position:fixed;right:max(14px,env(safe-area-inset-right));width:40px;height:40px;padding:0;margin:0;border-radius:50%;z-index:79;display:flex;align-items:center;justify-content:center;background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 16px rgba(0,0,0,.5)}
+#mus{bottom:calc(70px + env(safe-area-inset-bottom,0px))}#tg{bottom:calc(120px + env(safe-area-inset-bottom,0px))}#nxt{bottom:calc(170px + env(safe-area-inset-bottom,0px))}}
+#plb{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:46px;height:46px;border-radius:50%;padding:0;margin:0;z-index:79;font-size:1.3rem;line-height:1;display:flex;align-items:center;justify-content:center;background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.55)}
+.emp{margin:.8rem 1rem;color:var(--dim);font-size:.95rem;line-height:1.5}
 #plp{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(92vw,380px);max-height:58vh;display:flex;flex-direction:column;z-index:80;background:var(--card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(217,164,65,.45);border-radius:16px;box-shadow:0 12px 44px rgba(0,0,0,.6)}
 #plp .plh{display:flex;align-items:center;justify-content:space-between;padding:.55rem .6rem .35rem 1rem;border-bottom:1px solid rgba(217,164,65,.2)}
 #plp .plh .script{font-size:1.7rem;color:var(--gold)}#plx{margin:0;padding:.05em .7em;font-size:.95rem}
@@ -91,7 +95,7 @@ footer{position:relative;z-index:5;text-align:center;padding:30px 20px 60px;colo
 <div id="gate" class="fade"><h2 class="script" data-k="gateH"></h2><p class="ar" style="text-align:center;margin:0 0 1rem" data-k="gateAr"></p>
 <input id="code" type="password" autocomplete="off" data-ph="gatePh" aria-label="Secret code"><div id="err" role="alert"></div><button id="enter">Enter · ادخلي</button></div>
 
-<nav id="nav" hidden><a href="#home" class="script" style="font-size:1.4rem">Hanane</a><a href="#letter">Letter</a><a href="#writings">Notes and writings</a><a href="#draw">Draw</a><span class="sp"></span><button id="mus" aria-label="Music">♪</button><button id="nxt" aria-label="Next song" hidden>⏭︎</button><button id="plb" aria-label="Playlist" hidden>♫</button><button id="tg" aria-label="Day or night">☾</button></nav>
+<nav id="nav" hidden><a href="#home" class="script" style="font-size:1.4rem">Hanane</a><a href="#letter">Letter</a><a href="#writings">Notes and writings</a><a href="#draw">Draw</a><span class="sp"></span><button id="mus" aria-label="Music">♪</button><button id="nxt" aria-label="Next song" hidden>⏭︎</button><button id="tg" aria-label="Day or night">☾</button></nav>
 
 <div id="site" hidden>
 <section class="pg" id="p-home"><h1 class="script" id="title" data-k="title"></h1><p class="ar" style="text-align:center" data-k="titleAr"></p><p class="hint" data-k="hint"></p></section>
@@ -107,6 +111,7 @@ footer{position:relative;z-index:5;text-align:center;padding:30px 20px 60px;colo
 </div>
 
 <footer id="foot" hidden><div data-k="footer"></div><button id="egg" aria-label="A tiny bell">❀</button></footer>
+<button id="plb" aria-label="Open playlist" title="Playlist">♫</button>
 <div id="plp" hidden role="dialog" aria-label="Playlist"><div class="plh"><span class="script">Playlist</span><button id="plx" aria-label="Close">✕</button></div><div id="pll"></div></div>
 <div id="toast" role="status"></div>
 
@@ -115,7 +120,7 @@ footer{position:relative;z-index:5;text-align:center;padding:30px 20px 60px;colo
 <script>
 var CFG={code:"Imissyou",autoMusic:true,vol:.8,gold:"#d9a441",ink:"#f3e6c4",nightBg:"#07060a",dayBg:"#2b1a0e",fontSize:19,grain:.34,dimBg:.3,
  stems:13,height:1,bells:1,sparks:160,bloom:1,sway:1,glow:1,petal:"#ffffff",
- dots:3,dotBig:.28,size:1,sprigBells:5,maxFlowers:200,spacing:1,drawBloom:2.4,wind:1,drawGlow:1,showLine:true,lineColor:"#96b45a",threads:true,padH:60,letterFont:"Imperial Script",letterSize:1.7,musicMode:"Built-in ambient",shuffle:false,playlist:[],drawStyle:"Dots",styleChips:true,artScale:1},DEF=JSON.parse(JSON.stringify(CFG));
+ dots:3,dotBig:.28,size:1,sprigBells:5,maxFlowers:200,spacing:1,drawBloom:2.4,wind:1,drawGlow:1,showLine:true,lineColor:"#96b45a",threads:true,padH:60,letterFont:"Imperial Script",letterSize:1.7,musicMode:"Built-in ambient",shuffle:false,playlist:[],drawStyle:"Dots",styleChips:true,artScale:1,introSec:30},DEF=JSON.parse(JSON.stringify(CFG));
 var TX={title:"Lilies for you,\nmy love",titleAr:"زنابق الوادي، إليكِ يا حبيبتي",hint:"refresh, and a new bouquet blooms · scroll down to draw with me",letterH:"A letter, and a birthday",
 letterEn:"Hanane, we are apart, and this is the only way I could think of to reach across it. So I planted you a garden that lives only in code. Every time you open it, the lilies of the valley grow differently, because you are never the same moment twice, and I love every one of them.\n\nI know the flower you love. It is small and bowed, and it keeps its sweetness close, a lot like you. I miss you in the quiet parts of the day most.\n\nThis is your birthday present. It is not much to hold, but everything in it is yours. I will keep adding to it, so come back often.",
 letterAr:"حنان، نحن بعيدان، وهذا الموقع هو الطريقة الوحيدة التي وجدتها لأصل إليكِ. زرعتُ لكِ حديقةً من زنابق الوادي، تنمو كل مرة بشكلٍ مختلف، لأنكِ في كل لحظة جديدة، وأنا أحبكِ في كل واحدة منها.\n\nأشتاق إليكِ في الأوقات الهادئة أكثر من غيرها. هذه هديتكِ في عيد ميلادكِ، وكل ما فيها لكِ. سأظل أضيف إليها، فعودي كثيرًا.",
@@ -402,14 +407,14 @@ function applyCfg(){
  BGN=pack(bg[0],bg[1],bg[2]);BGD=pack(dg[0],dg[1],dg[2]);LINEC="rgba("+lc+",.75)";pad.style.height=CFG.padH+"vh";
  var key=[CFG.stems,CFG.height,CFG.bells,CFG.sparks,CFG.petal].join();
  if(key!==applyCfg.k){applyCfg.k=key;PL.bell=BELL0.map(a=>a.map((v,j)=>v*pt[j]/255));PL.rim=RIM0.map(a=>a.map((v,j)=>v*pt[j]/255));mk()}
- AS=+CFG.artScale||1;if(AS!==lastA){lastA=AS;STAMPS.clear();ARTV++}if(!userSty)CUR=STK[CFG.drawStyle]||"dots";$("#sty").hidden=!CFG.styleChips;chips();$("#plb").hidden=!allSongs().length;
+ AS=+CFG.artScale||1;if(AS!==lastA){lastA=AS;STAMPS.clear();ARTV++}if(!userSty)CUR=STK[CFG.drawStyle]||"dots";$("#sty").hidden=!CFG.styleChips;chips();
  mkBase();if(master&&playing&&src==="amb")master.gain.linearRampToValueAtTime(CFG.vol,AC.currentTime+1);if(AUD&&playing&&src==="pl")AUD.volume=Math.min(1,Math.max(0,CFG.vol));
  var ms=plist().map(t=>t.u).join("|")+CFG.musicMode+CFG.shuffle,first=applyCfg.m===undefined;if(ms!==applyCfg.m){applyCfg.m=ms;if(!first&&started&&playing)switchMusic();else if(!first&&started)stopMusic()}}
 
 /* ===== music: the built-in ambient track, or your own playlist (set in admin.html) ===== */
-var AC,master,playing=false,started=false,src="",padT,AUD=null,order=[],pi=0,fadeT,bad=0,choice=null,cur=-1,EQ="<span class=eq><b></b><b></b><b></b></span>";
+var AC,master,playing=false,started=false,src="",padT,AUD=null,order=[],pi=0,fadeT,bad=0,choice=null,cur=-1,introT,UNL=null,SIL="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=",EQ="<span class=eq><b></b><b></b><b></b></span>";
 var allSongs=()=>Array.isArray(CFG.playlist)?CFG.playlist.filter(t=>t&&t.u):[],plist=()=>(choice||(CFG.musicMode==="My playlist"?"pl":"amb"))==="pl"?allSongs():[];
-function setBtn(){$("#mus").style.opacity=playing?1:.4;$("#nxt").hidden=!(src==="pl"&&plist().length>1);$("#plb").hidden=!allSongs().length;drawList()}
+function setBtn(){$("#mus").style.opacity=playing?1:.4;$("#nxt").hidden=!(src==="pl"&&plist().length>1);drawList()}
 function startAmbient(){src="amb";try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=0;master.connect(AC.destination);var lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1400;lp.connect(master);
  var ch=[[196,246.9,293.7,370],[174.6,220,261.6,329.6],[164.8,196,246.9,311],[185,233,277,349]],ci=0;
  function pad(){ch[ci%4].forEach((f,i)=>{var o=AC.createOscillator(),g=AC.createGain();o.type=i%2?"sine":"triangle";o.frequency.value=f;o.detune.value=rnd(-6,6);g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.05,AC.currentTime+3);g.gain.linearRampToValueAtTime(0,AC.currentTime+8.5);o.connect(g);g.connect(lp);o.start();o.stop(AC.currentTime+9)});
@@ -419,10 +424,12 @@ function shuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i
 function fade(to,ms){clearInterval(fadeT);if(!AUD)return;var from=AUD.volume,n=Math.max(1,ms/50),k=0;fadeT=setInterval(()=>{k++;if(AUD)AUD.volume=Math.min(1,Math.max(0,from+(to-from)*k/n));if(k>=n)clearInterval(fadeT)},50)}
 function loadTrack(){var L=plist();if(!L.length||!AUD)return;cur=order[pi%order.length]%L.length;var t=L[cur];AUD.src=t.u;drawList();AUD.play().then(()=>{fade(CFG.vol,2500);toast("\u266a "+(t.t||""),2600)}).catch(()=>{playing=false;setBtn()})}
 function nextTrack(d){var L=plist();if(!L.length)return;pi=(pi+d+L.length)%L.length;loadTrack()}
-function startPlaylist(L,first){src="pl";order=L.map((_,i)=>i);if(CFG.shuffle)shuf(order);pi=first===undefined?0:Math.max(0,order.indexOf(first));bad=0;AUD=new Audio();AUD.preload="auto";AUD.volume=0;AUD.loop=L.length===1;
+function startPlaylist(L,first){src="pl";order=L.map((_,i)=>i);if(CFG.shuffle)shuf(order);pi=first===undefined?0:Math.max(0,order.indexOf(first));bad=0;AUD=UNL||new Audio();UNL=null;AUD.preload="auto";AUD.volume=0;AUD.loop=L.length===1;
  AUD.onended=()=>nextTrack(1);AUD.oncanplay=()=>{bad=0};AUD.onerror=()=>{if(++bad<L.length)nextTrack(1)};loadTrack()}
-function startMusic(){if(started)return;started=true;var L=plist();if(L.length)startPlaylist(L);else startAmbient();playing=true;setBtn()}
-function stopMusic(){clearInterval(fadeT);clearInterval(padT);if(AUD){AUD.pause();AUD.removeAttribute("src");AUD=null}if(AC){try{AC.close()}catch(e){}}AC=master=null;started=false;src=""}
+function startMusic(){if(started)return;started=true;var L=plist();if(L.length)startPlaylist(L);else{startAmbient();if(CFG.musicMode==="Intro, then my playlist"&&allSongs().length&&!choice){UNL=new Audio();UNL.src=SIL;UNL.play().catch(()=>{});introT=setTimeout(toPlaylist,Math.max(5,+CFG.introSec||30)*1000)}}playing=true;setBtn()}
+function toPlaylist(){if(!started||src!=="amb"||choice||!playing||!allSongs().length)return;if(master){master.gain.cancelScheduledValues(AC.currentTime);master.gain.linearRampToValueAtTime(0,AC.currentTime+3)}
+ setTimeout(()=>{if(src!=="amb"||choice)return;choice="pl";stopMusic();started=true;startPlaylist(allSongs());playing=true;setBtn()},3200)}
+function stopMusic(){clearTimeout(introT);clearInterval(fadeT);clearInterval(padT);if(AUD){AUD.pause();AUD.removeAttribute("src");AUD=null}if(AC){try{AC.close()}catch(e){}}AC=master=null;started=false;src=""}
 function switchMusic(){var was=playing;stopMusic();playing=false;if(was)startMusic();setBtn()}
 $("#mus").onclick=()=>{if(!started)return startMusic();playing=!playing;
  if(src==="pl"){if(playing)AUD.play().then(()=>fade(CFG.vol,800)).catch(()=>{});else{fade(0,600);setTimeout(()=>{if(!playing&&AUD)AUD.pause()},650)}}
@@ -430,14 +437,15 @@ $("#mus").onclick=()=>{if(!started)return startMusic();playing=!playing;
  setBtn()};
 $("#nxt").onclick=()=>{if(src==="pl"){playing=true;nextTrack(1);setBtn()}};
 function drawList(){if($("#plp").hidden)return;var L=allSongs(),sc=$("#pll").scrollTop,h="<button class='sg"+(src==="amb"?" on":"")+"' data-a='1'><i>\u266a</i><span>Soft ambient (built-in)</span>"+(src==="amb"&&playing?EQ:"")+"</button>";
- L.forEach((t,i)=>{var on=src==="pl"&&cur===i;h+="<button class='sg"+(on?" on":"")+"' data-i='"+i+"'><i>"+(i+1)+"</i><span dir='auto'>"+esc(t.t||t.u)+"</span>"+(on&&playing?EQ:"")+"</button>"});$("#pll").innerHTML=h;$("#pll").scrollTop=sc}
+ L.forEach((t,i)=>{var on=src==="pl"&&cur===i;h+="<button class='sg"+(on?" on":"")+"' data-i='"+i+"'><i>"+(i+1)+"</i><span dir='auto'>"+esc(t.t||t.u)+"</span>"+(on&&playing?EQ:"")+"</button>"});if(!L.length)h+="<p class=emp>No songs yet. (If you just added songs in the admin page, press Save there.)</p>";$("#pll").innerHTML=h;$("#pll").scrollTop=sc}
 function playSong(i){var L=allSongs();if(!L.length)return;choice="pl";if(started&&src==="pl"){pi=Math.max(0,order.indexOf(i));playing=true;loadTrack()}else{stopMusic();started=true;startPlaylist(L,i);playing=true}setBtn()}
 function playAmbient(){choice="amb";stopMusic();playing=false;startMusic();setBtn()}
 $("#pll").onclick=e=>{var b=e.target.closest(".sg");if(!b)return;if(b.dataset.a)playAmbient();else playSong(+b.dataset.i)};
-$("#plb").onclick=()=>{var p=$("#plp");p.hidden=!p.hidden;if(!p.hidden){drawList();var o=$(".sg.on");if(o)o.scrollIntoView({block:"nearest"})}};
-$("#plx").onclick=()=>{$("#plp").hidden=true};
-addEventListener("pointerdown",e=>{var p=$("#plp");if(!p.hidden&&!e.target.closest("#plp,#plb,#nxt,#mus"))p.hidden=true});
-addEventListener("keydown",e=>{if(e.key==="Escape")$("#plp").hidden=true});
+function plOpen(o){$("#plp").hidden=!o;$("#plb").hidden=o;if(o){drawList();var x=$(".sg.on");if(x)x.scrollIntoView({block:"nearest"})}}
+$("#plb").onclick=()=>plOpen(true);
+$("#plx").onclick=()=>plOpen(false);
+addEventListener("pointerdown",e=>{var p=$("#plp");if(!p.hidden&&!e.target.closest("#plp,#plb,#nxt,#mus"))plOpen(false)});
+addEventListener("keydown",e=>{if(e.key==="Escape")plOpen(false)});
 addEventListener("message",e=>{var d=e.data;if(!PREVIEW||e.source!==parent||!d||d.k!=="all")return;Object.assign(CFG,d.cfg||{});Object.assign(TX,d.tx||{});apply();applyCfg();render()});
 if(!PREVIEW)fetch("site.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(fsOk||!j)return;Object.assign(CFG,j.cfg||{});Object.assign(TX,j.tx||{});apply();applyCfg();render()}).catch(()=>{});
 applyCfg();render();route();

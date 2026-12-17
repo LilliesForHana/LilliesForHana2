@@ -68,3 +68,10 @@ a row of style buttons under the drawing so she can change it herself. Changing 
 
 A new drawing style, **Hand-drawn**, draws each flower with pencil/chalk-like outlines and soft color washes.
 Pick it in `admin.html` (Drawing tab, Drawing style) or from the buttons under the draw pad.
+
+## Music modes and the playlist button
+
+- **Background music** (admin, Sound and gate tab): *Built-in ambient* (the original sound, default), *My playlist*, or
+  *Intro, then my playlist* (the original sound plays first, then fades into your songs after the chosen number of seconds).
+- A floating **♫** button on the site opens the playlist from anywhere. On phones the music, next-song and day/night buttons
+  sit in a small stack above it, because the top bar has no room for them.

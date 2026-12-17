@@ -412,32 +412,35 @@ function applyCfg(){
  var ms=plist().map(t=>t.u).join("|")+CFG.musicMode+CFG.shuffle,first=applyCfg.m===undefined;if(ms!==applyCfg.m){applyCfg.m=ms;if(!first&&started&&playing)switchMusic();else if(!first&&started)stopMusic()}}
 
 /* ===== music: the built-in ambient track, or your own playlist (set in admin.html) ===== */
-var AC,master,playing=false,started=false,src="",padT,AUD=null,order=[],pi=0,fadeT,bad=0,choice=null,cur=-1,introT,UNL=null,SIL="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=",EQ="<span class=eq><b></b><b></b><b></b></span>";
+var AC,master,playing=false,started=false,src="",padT,AUD=null,order=[],pi=0,fadeT,bad=0,blk=false,BAD={},choice=null,cur=-1,introT,UNL=null,SIL="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=",EQ="<span class=eq><b></b><b></b><b></b></span>";
 var allSongs=()=>Array.isArray(CFG.playlist)?CFG.playlist.filter(t=>t&&t.u):[],plist=()=>(choice||(CFG.musicMode==="My playlist"?"pl":"amb"))==="pl"?allSongs():[];
 function setBtn(){$("#mus").style.opacity=playing?1:.4;$("#nxt").hidden=!(src==="pl"&&plist().length>1);drawList()}
 function startAmbient(){src="amb";try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=0;master.connect(AC.destination);var lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1400;lp.connect(master);
  var ch=[[196,246.9,293.7,370],[174.6,220,261.6,329.6],[164.8,196,246.9,311],[185,233,277,349]],ci=0;
  function pad(){ch[ci%4].forEach((f,i)=>{var o=AC.createOscillator(),g=AC.createGain();o.type=i%2?"sine":"triangle";o.frequency.value=f;o.detune.value=rnd(-6,6);g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.05,AC.currentTime+3);g.gain.linearRampToValueAtTime(0,AC.currentTime+8.5);o.connect(g);g.connect(lp);o.start();o.stop(AC.currentTime+9)});
   var n=ch[ci%4][Math.floor(rnd(0,4))]*2;[0,2.2,4.1].forEach(dl=>{var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=n*(dl?1.25:1);g.gain.setValueAtTime(0,AC.currentTime+dl);g.gain.linearRampToValueAtTime(.03,AC.currentTime+dl+.05);g.gain.exponentialRampToValueAtTime(.0005,AC.currentTime+dl+2.5);o.connect(g);g.connect(lp);o.start(AC.currentTime+dl);o.stop(AC.currentTime+dl+3)});ci++}
- pad();padT=setInterval(pad,6500);master.gain.linearRampToValueAtTime(CFG.vol,AC.currentTime+4);}catch(e){}}
+ pad();padT=setInterval(pad,6500);master.gain.linearRampToValueAtTime(CFG.vol,AC.currentTime+4);if(AC.resume)AC.resume();setTimeout(()=>{if(started&&src==="amb"&&AC&&AC.state!=="running")blocked()},900)}catch(e){}}
+function blocked(){blk=true;playing=false;setBtn();toast("Tap \u266a to start the music",5000)}
 function shuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function fade(to,ms){clearInterval(fadeT);if(!AUD)return;var from=AUD.volume,n=Math.max(1,ms/50),k=0;fadeT=setInterval(()=>{k++;if(AUD)AUD.volume=Math.min(1,Math.max(0,from+(to-from)*k/n));if(k>=n)clearInterval(fadeT)},50)}
-function loadTrack(){var L=plist();if(!L.length||!AUD)return;cur=order[pi%order.length]%L.length;var t=L[cur];AUD.src=t.u;drawList();AUD.play().then(()=>{fade(CFG.vol,2500);toast("\u266a "+(t.t||""),2600)}).catch(()=>{playing=false;setBtn()})}
+function loadTrack(){var L=plist();if(!L.length||!AUD)return;cur=order[pi%order.length]%L.length;var t=L[cur];AUD.src=/\s/.test(t.u)?encodeURI(t.u):t.u;drawList();AUD.play().then(()=>{fade(CFG.vol,2500);toast("\u266a "+(t.t||""),2600)}).catch(e=>{if(e&&e.name==="NotAllowedError")blocked()})}
 function nextTrack(d){var L=plist();if(!L.length)return;pi=(pi+d+L.length)%L.length;loadTrack()}
 function startPlaylist(L,first){src="pl";order=L.map((_,i)=>i);if(CFG.shuffle)shuf(order);pi=first===undefined?0:Math.max(0,order.indexOf(first));bad=0;AUD=UNL||new Audio();UNL=null;AUD.preload="auto";AUD.volume=0;AUD.loop=L.length===1;
- AUD.onended=()=>nextTrack(1);AUD.oncanplay=()=>{bad=0};AUD.onerror=()=>{if(++bad<L.length)nextTrack(1)};loadTrack()}
+ AUD.onended=()=>nextTrack(1);AUD.oncanplay=()=>{bad=0};AUD.onerror=e=>{if(e.target!==AUD||!AUD.getAttribute("src"))return;var t=plist()[cur];if(t)BAD[t.u]=1;drawList();if(++bad<plist().length)nextTrack(1);else fallback()};loadTrack()}
 function startMusic(){if(started)return;started=true;var L=plist();if(L.length)startPlaylist(L);else{startAmbient();if(CFG.musicMode==="Intro, then my playlist"&&allSongs().length&&!choice){UNL=new Audio();UNL.src=SIL;UNL.play().catch(()=>{});introT=setTimeout(toPlaylist,Math.max(5,+CFG.introSec||30)*1000)}}playing=true;setBtn()}
 function toPlaylist(){if(!started||src!=="amb"||choice||!playing||!allSongs().length)return;if(master){master.gain.cancelScheduledValues(AC.currentTime);master.gain.linearRampToValueAtTime(0,AC.currentTime+3)}
  setTimeout(()=>{if(src!=="amb"||choice)return;choice="pl";stopMusic();started=true;startPlaylist(allSongs());playing=true;setBtn()},3200)}
 function stopMusic(){clearTimeout(introT);clearInterval(fadeT);clearInterval(padT);if(AUD){AUD.pause();AUD.removeAttribute("src");AUD=null}if(AC){try{AC.close()}catch(e){}}AC=master=null;started=false;src=""}
+function fallback(){toast("Couldn't load the songs, so here is the soft ambient instead.",6500);choice="amb";stopMusic();playing=false;startMusic();setBtn()}
 function switchMusic(){var was=playing;stopMusic();playing=false;if(was)startMusic();setBtn()}
-$("#mus").onclick=()=>{if(!started)return startMusic();playing=!playing;
+$("#mus").onclick=()=>{if(!started)return startMusic();if(blk){blk=false;playing=true;if(src==="pl"){AUD.play().then(()=>fade(CFG.vol,800)).catch(()=>{})}else{AC.resume();master.gain.cancelScheduledValues(AC.currentTime);master.gain.linearRampToValueAtTime(CFG.vol,AC.currentTime+2)}return setBtn()}playing=!playing;
  if(src==="pl"){if(playing)AUD.play().then(()=>fade(CFG.vol,800)).catch(()=>{});else{fade(0,600);setTimeout(()=>{if(!playing&&AUD)AUD.pause()},650)}}
  else{master.gain.cancelScheduledValues(AC.currentTime);master.gain.linearRampToValueAtTime(playing?CFG.vol:0,AC.currentTime+1);if(AC.state==="suspended")AC.resume()}
  setBtn()};
+addEventListener("pointerdown",e=>{if(blk&&started&&!e.target.closest("#mus"))$("#mus").onclick()});
 $("#nxt").onclick=()=>{if(src==="pl"){playing=true;nextTrack(1);setBtn()}};
 function drawList(){if($("#plp").hidden)return;var L=allSongs(),sc=$("#pll").scrollTop,h="<button class='sg"+(src==="amb"?" on":"")+"' data-a='1'><i>\u266a</i><span>Soft ambient (built-in)</span>"+(src==="amb"&&playing?EQ:"")+"</button>";
- L.forEach((t,i)=>{var on=src==="pl"&&cur===i;h+="<button class='sg"+(on?" on":"")+"' data-i='"+i+"'><i>"+(i+1)+"</i><span dir='auto'>"+esc(t.t||t.u)+"</span>"+(on&&playing?EQ:"")+"</button>"});if(!L.length)h+="<p class=emp>No songs yet. (If you just added songs in the admin page, press Save there.)</p>";$("#pll").innerHTML=h;$("#pll").scrollTop=sc}
+ L.forEach((t,i)=>{var on=src==="pl"&&cur===i;h+="<button class='sg"+(on?" on":"")+"' data-i='"+i+"'><i>"+(i+1)+"</i><span dir='auto'>"+esc(t.t||t.u)+(BAD[t.u]?" (can't load)":"")+"</span>"+(on&&playing?EQ:"")+"</button>"});if(!L.length)h+="<p class=emp>No songs yet. (If you just added songs in the admin page, press Save there.)</p>";$("#pll").innerHTML=h;$("#pll").scrollTop=sc}
 function playSong(i){var L=allSongs();if(!L.length)return;choice="pl";if(started&&src==="pl"){pi=Math.max(0,order.indexOf(i));playing=true;loadTrack()}else{stopMusic();started=true;startPlaylist(L,i);playing=true}setBtn()}
 function playAmbient(){choice="amb";stopMusic();playing=false;startMusic();setBtn()}
 $("#pll").onclick=e=>{var b=e.target.closest(".sg");if(!b)return;if(b.dataset.a)playAmbient();else playSong(+b.dataset.i)};

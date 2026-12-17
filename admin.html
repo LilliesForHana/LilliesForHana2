@@ -49,7 +49,7 @@ button.on{background:var(--gold);color:#1a1006}
 <div id="panels"></div>
 <button id="out">Log out</button>
 </div>
-<p style="color:var(--dim);font-size:.85rem;margin-top:2rem">admin build 13</p>
+<p style="color:var(--dim);font-size:.85rem;margin-top:2rem">admin build 14</p>
 </main>
 <div id="bar" hidden><div id="st" role="status"></div><button id="save">Save</button><button id="reset">Restore defaults</button><button id="dl">Download site.json</button></div>
 
@@ -60,7 +60,7 @@ button.on{background:var(--gold);color:#1a1006}
 var $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 var CFG0={code:"Imissyou",autoMusic:true,vol:.8,gold:"#d9a441",ink:"#f3e6c4",nightBg:"#07060a",dayBg:"#2b1a0e",fontSize:19,grain:.34,dimBg:.3,
  stems:13,height:1,bells:1,sparks:160,bloom:1,sway:1,glow:1,petal:"#ffffff",
- dots:3,dotBig:.28,size:1,sprigBells:5,maxFlowers:200,spacing:1,drawBloom:2.4,wind:1,drawGlow:1,showLine:true,lineColor:"#96b45a",threads:true,padH:60,letterFont:"Imperial Script",letterSize:1.7,musicMode:"Built-in ambient",shuffle:false,drawStyle:"Dots",styleChips:true,artScale:1,introSec:30};
+ dots:3,dotBig:.28,size:1,sprigBells:5,maxFlowers:200,spacing:1,drawBloom:2.4,wind:1,drawGlow:1,showLine:true,lineColor:"#96b45a",threads:true,padH:60,letterFont:"Imperial Script",letterSize:1.7,musicMode:"Built-in ambient",shuffle:false,drawStyle:"Dots",styleChips:true,artScale:1,introSec:30,ambientName:"Soft ambient (built-in)"};
 var CFG=Object.assign({},CFG0);CFG.playlist=[];
 var FONTS=["Imperial Script","Pinyon Script","Great Vibes","Italianno","Mrs Saint Delafield","Petit Formal Script","Tangerine","Allura"];
 /* [key, label, type, min, max, step] */
@@ -68,7 +68,7 @@ var SCHEMA=[
  {g:"Look",i:[["gold","Accent color","color"],["ink","Text color","color"],["nightBg","Night background","color"],["dayBg","Day background","color"],["fontSize","Text size (px)","range",14,28,1],["grain","Film grain","range",0,.8,.02],["dimBg","Bouquet brightness on other pages","range",0,1,.05],["letterFont","Letter and writings font","select",FONTS],["letterSize","Letter text size (rem)","range",1,3,.05]]},
  {g:"Bouquet",i:[["stems","Number of stems","range",3,24,1],["height","Stem height","range",.5,1.4,.05],["bells","Bells per stem","range",.5,1.6,.05],["petal","Petal tint","color"],["bloom","Growing speed","range",.3,3,.1],["sway","Sway","range",0,4,.1],["glow","Golden glow","range",0,2.5,.1],["sparks","Fireflies","range",0,400,10]]},
  {g:"Drawing",i:[["drawStyle","Drawing style","select",["Dots","Hearts","ASCII","Binary","8-bit","Stitch","Watercolor","Stars","Sketch","Bubbles","Hand-drawn"]],["styleChips","Let her switch the style on the draw page","check"],["artScale","Style detail size (smaller = finer, flower shape easier to see)","range",.5,2.5,.05],["dots","Dot density (more dots, fuller flowers)","range",.5,5,.1],["dotBig","Chunky dots (0 = finest)","range",0,1,.02],["size","Flower size","range",.5,2,.05],["sprigBells","Most bells on one sprig","range",1,8,1],["spacing","Space between sprigs","range",.4,3,.05],["maxFlowers","Most flowers on the page (they all keep swaying)","range",20,600,10],["drawBloom","Growing time of each flower (seconds)","range",.4,8,.1],["wind","Wind","range",0,4,.1],["drawGlow","Glow","range",0,2.5,.1],["padH","Drawing area height (vh)","range",30,90,1],["showLine","Show the green line","check"],["lineColor","Line color","color"],["threads","Show the golden threads","check"]]},
- {g:"Sound and gate",i:[["autoMusic","Start the music when she enters","check"],["vol","Music volume","range",0,1,.05],["musicMode","Background music (add songs in the Playlist tab)","select",["Built-in ambient","My playlist","Intro, then my playlist"]],["shuffle","Shuffle the playlist","check"],["introSec","Length of the original intro sound before the playlist starts (seconds)","range",10,180,5],["code","Secret code","text"]]}
+ {g:"Sound and gate",i:[["autoMusic","Start the music when she enters","check"],["vol","Music volume","range",0,1,.05],["musicMode","Background music (add songs in the Playlist tab)","select",["Built-in ambient","My playlist","Intro, then my playlist"]],["shuffle","Shuffle the playlist","check"],["introSec","Length of the original intro sound before the playlist starts (seconds)","range",10,180,5],["ambientName","Name of the original ambient sound in the playlist","text"],["code","Secret code","text"]]}
 ];
 var TX0={title:"Lilies for you,\nmy love",titleAr:"زنابق الوادي، إليكِ يا حبيبتي",hint:"refresh, and a new bouquet blooms · scroll down to draw with me",letterH:"A letter, and a birthday",
 letterEn:"Hanane, we are apart, and this is the only way I could think of to reach across it. So I planted you a garden that lives only in code. Every time you open it, the lilies of the valley grow differently, because you are never the same moment twice, and I love every one of them.\n\nI know the flower you love. It is small and bowed, and it keeps its sweetness close, a lot like you. I miss you in the quiet parts of the day most.\n\nThis is your birthday present. It is not much to hold, but everything in it is yours. I will keep adding to it, so come back often.",

@@ -120,7 +120,7 @@ footer{position:relative;z-index:5;text-align:center;padding:30px 20px 60px;colo
 <script>
 var CFG={code:"Imissyou",autoMusic:true,vol:.8,gold:"#d9a441",ink:"#f3e6c4",nightBg:"#07060a",dayBg:"#2b1a0e",fontSize:19,grain:.34,dimBg:.3,
  stems:13,height:1,bells:1,sparks:160,bloom:1,sway:1,glow:1,petal:"#ffffff",
- dots:3,dotBig:.28,size:1,sprigBells:5,maxFlowers:200,spacing:1,drawBloom:2.4,wind:1,drawGlow:1,showLine:true,lineColor:"#96b45a",threads:true,padH:60,letterFont:"Imperial Script",letterSize:1.7,musicMode:"Built-in ambient",shuffle:false,playlist:[],drawStyle:"Dots",styleChips:true,artScale:1,introSec:30},DEF=JSON.parse(JSON.stringify(CFG));
+ dots:3,dotBig:.28,size:1,sprigBells:5,maxFlowers:200,spacing:1,drawBloom:2.4,wind:1,drawGlow:1,showLine:true,lineColor:"#96b45a",threads:true,padH:60,letterFont:"Imperial Script",letterSize:1.7,musicMode:"Built-in ambient",shuffle:false,playlist:[],drawStyle:"Dots",styleChips:true,artScale:1,introSec:30,ambientName:"Soft ambient (built-in)"},DEF=JSON.parse(JSON.stringify(CFG));
 var TX={title:"Lilies for you,\nmy love",titleAr:"زنابق الوادي، إليكِ يا حبيبتي",hint:"refresh, and a new bouquet blooms · scroll down to draw with me",letterH:"A letter, and a birthday",
 letterEn:"Hanane, we are apart, and this is the only way I could think of to reach across it. So I planted you a garden that lives only in code. Every time you open it, the lilies of the valley grow differently, because you are never the same moment twice, and I love every one of them.\n\nI know the flower you love. It is small and bowed, and it keeps its sweetness close, a lot like you. I miss you in the quiet parts of the day most.\n\nThis is your birthday present. It is not much to hold, but everything in it is yours. I will keep adding to it, so come back often.",
 letterAr:"حنان، نحن بعيدان، وهذا الموقع هو الطريقة الوحيدة التي وجدتها لأصل إليكِ. زرعتُ لكِ حديقةً من زنابق الوادي، تنمو كل مرة بشكلٍ مختلف، لأنكِ في كل لحظة جديدة، وأنا أحبكِ في كل واحدة منها.\n\nأشتاق إليكِ في الأوقات الهادئة أكثر من غيرها. هذه هديتكِ في عيد ميلادكِ، وكل ما فيها لكِ. سأظل أضيف إليها، فعودي كثيرًا.",
@@ -439,10 +439,10 @@ $("#mus").onclick=()=>{if(!started)return startMusic();if(blk){blk=false;playing
  setBtn()};
 addEventListener("pointerdown",e=>{if(blk&&started&&!e.target.closest("#mus"))$("#mus").onclick()});
 $("#nxt").onclick=()=>{if(src==="pl"){playing=true;nextTrack(1);setBtn()}};
-function drawList(){if($("#plp").hidden)return;var L=allSongs(),sc=$("#pll").scrollTop,h="<button class='sg"+(src==="amb"?" on":"")+"' data-a='1'><i>\u266a</i><span>Soft ambient (built-in)</span>"+(src==="amb"&&playing?EQ:"")+"</button>";
+function drawList(){if($("#plp").hidden)return;var L=allSongs(),sc=$("#pll").scrollTop,h="<button class='sg"+(src==="amb"?" on":"")+"' data-a='1'><i>\u266a</i><span dir='auto'>"+esc(CFG.ambientName||"Soft ambient (built-in)")+"</span>"+(src==="amb"&&playing?EQ:"")+"</button>";
  L.forEach((t,i)=>{var on=src==="pl"&&cur===i;h+="<button class='sg"+(on?" on":"")+"' data-i='"+i+"'><i>"+(i+1)+"</i><span dir='auto'>"+esc(t.t||t.u)+(BAD[t.u]?" (can't load)":"")+"</span>"+(on&&playing?EQ:"")+"</button>"});if(!L.length)h+="<p class=emp>No songs yet. (If you just added songs in the admin page, press Save there.)</p>";$("#pll").innerHTML=h;$("#pll").scrollTop=sc}
 function playSong(i){var L=allSongs();if(!L.length)return;choice="pl";if(started&&src==="pl"){pi=Math.max(0,order.indexOf(i));playing=true;loadTrack()}else{stopMusic();started=true;startPlaylist(L,i);playing=true}setBtn()}
-function playAmbient(){choice="amb";stopMusic();playing=false;startMusic();setBtn()}
+function playAmbient(){choice="amb";stopMusic();playing=false;startMusic();setBtn();toast("\u266a "+(CFG.ambientName||"Soft ambient"),2600)}
 $("#pll").onclick=e=>{var b=e.target.closest(".sg");if(!b)return;if(b.dataset.a)playAmbient();else playSong(+b.dataset.i)};
 function plOpen(o){$("#plp").hidden=!o;$("#plb").hidden=o;if(o){drawList();var x=$(".sg.on");if(x)x.scrollIntoView({block:"nearest"})}}
 $("#plb").onclick=()=>plOpen(true);

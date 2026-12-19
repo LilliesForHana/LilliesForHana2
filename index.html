@@ -71,6 +71,7 @@ footer{position:relative;z-index:5;text-align:center;padding:30px 20px 60px;colo
 @media(max-width:640px){#mus,#nxt,#tg{position:fixed;right:max(14px,env(safe-area-inset-right));width:40px;height:40px;padding:0;margin:0;border-radius:50%;z-index:79;display:flex;align-items:center;justify-content:center;background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 16px rgba(0,0,0,.5)}
 #mus{bottom:calc(70px + env(safe-area-inset-bottom,0px))}#tg{bottom:calc(120px + env(safe-area-inset-bottom,0px))}#nxt{bottom:calc(170px + env(safe-area-inset-bottom,0px))}}
 #plb{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:46px;height:46px;border-radius:50%;padding:0;margin:0;z-index:79;font-size:1.3rem;line-height:1;display:flex;align-items:center;justify-content:center;background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.55)}
+.lk{display:block;text-decoration:none;color:var(--ink);margin:0 0 14px}.lk h3{font-size:1.9rem;margin:0 0 .1em}.lk p{margin:0;color:var(--dim)}
 .emp{margin:.8rem 1rem;color:var(--dim);font-size:.95rem;line-height:1.5}
 #plp{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(92vw,380px);max-height:58vh;display:flex;flex-direction:column;z-index:80;background:var(--card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(217,164,65,.45);border-radius:16px;box-shadow:0 12px 44px rgba(0,0,0,.6)}
 #plp .plh{display:flex;align-items:center;justify-content:space-between;padding:.55rem .6rem .35rem 1rem;border-bottom:1px solid rgba(217,164,65,.2)}
@@ -95,7 +96,7 @@ footer{position:relative;z-index:5;text-align:center;padding:30px 20px 60px;colo
 <div id="gate" class="fade"><h2 class="script" data-k="gateH"></h2><p class="ar" style="text-align:center;margin:0 0 1rem" data-k="gateAr"></p>
 <input id="code" type="password" autocomplete="off" data-ph="gatePh" aria-label="Secret code"><div id="err" role="alert"></div><button id="enter">Enter · ادخلي</button></div>
 
-<nav id="nav" hidden><a href="#home" class="script" style="font-size:1.4rem">Hanane</a><a href="#letter">Letter</a><a href="#writings">Notes and writings</a><a href="#draw">Draw</a><span class="sp"></span><button id="mus" aria-label="Music">♪</button><button id="nxt" aria-label="Next song" hidden>⏭︎</button><button id="tg" aria-label="Day or night">☾</button></nav>
+<nav id="nav" hidden><a href="#home" class="script" style="font-size:1.4rem">Hanane</a><a href="#letter">Letter</a><a href="#writings">Notes and writings</a><a href="#draw">Draw</a><a href="#more" id="nmore" data-k="moreNav" hidden></a><span class="sp"></span><button id="mus" aria-label="Music">♪</button><button id="nxt" aria-label="Next song" hidden>⏭︎</button><button id="tg" aria-label="Day or night">☾</button></nav>
 
 <div id="site" hidden>
 <section class="pg" id="p-home"><h1 class="script" id="title" data-k="title"></h1><p class="ar" style="text-align:center" data-k="titleAr"></p><p class="hint" data-k="hint"></p></section>
@@ -105,6 +106,7 @@ footer{position:relative;z-index:5;text-align:center;padding:30px 20px 60px;colo
 <div class="card"><div class="sig script" data-k="sigEn"></div><div class="sig script ar" data-k="sigAr"></div></div></section>
 
 <section class="pg" id="p-writings" hidden><h2 class="t script" data-k="writingsH"></h2><div id="seriesList"></div></section>
+<section class="pg" id="p-more" hidden><h2 class="t script" data-k="moreH"></h2><div id="lkList"></div></section>
 
 <section class="pg" id="p-draw" hidden><h2 class="t script" data-k="drawH"></h2><p style="color:var(--dim)" data-k="drawP"></p><canvas id="pad"></canvas><button id="clr">Clear · امسحي</button><div class="chips" id="sty" hidden></div></section>
 
@@ -120,14 +122,14 @@ footer{position:relative;z-index:5;text-align:center;padding:30px 20px 60px;colo
 <script>
 var CFG={code:"Imissyou",autoMusic:true,vol:.8,gold:"#d9a441",ink:"#f3e6c4",nightBg:"#07060a",dayBg:"#2b1a0e",fontSize:19,grain:.34,dimBg:.3,
  stems:13,height:1,bells:1,sparks:160,bloom:1,sway:1,glow:1,petal:"#ffffff",
- dots:3,dotBig:.28,size:1,sprigBells:5,maxFlowers:200,spacing:1,drawBloom:2.4,wind:1,drawGlow:1,showLine:true,lineColor:"#96b45a",threads:true,padH:60,letterFont:"Imperial Script",letterSize:1.7,musicMode:"Built-in ambient",shuffle:false,playlist:[],drawStyle:"Dots",styleChips:true,artScale:1,introSec:30,ambientName:"Soft ambient (built-in)"},DEF=JSON.parse(JSON.stringify(CFG));
+ dots:3,dotBig:.28,size:1,sprigBells:5,maxFlowers:200,spacing:1,drawBloom:2.4,wind:1,drawGlow:1,showLine:true,lineColor:"#96b45a",threads:true,padH:60,letterFont:"Imperial Script",letterSize:1.7,musicMode:"Built-in ambient",shuffle:false,playlist:[],drawStyle:"Dots",styleChips:true,artScale:1,introSec:30,ambientName:"Soft ambient (built-in)",links:[]},DEF=JSON.parse(JSON.stringify(CFG));
 var TX={title:"Lilies for you,\nmy love",titleAr:"زنابق الوادي، إليكِ يا حبيبتي",hint:"refresh, and a new bouquet blooms · scroll down to draw with me",letterH:"A letter, and a birthday",
 letterEn:"Hanane, we are apart, and this is the only way I could think of to reach across it. So I planted you a garden that lives only in code. Every time you open it, the lilies of the valley grow differently, because you are never the same moment twice, and I love every one of them.\n\nI know the flower you love. It is small and bowed, and it keeps its sweetness close, a lot like you. I miss you in the quiet parts of the day most.\n\nThis is your birthday present. It is not much to hold, but everything in it is yours. I will keep adding to it, so come back often.",
 letterAr:"حنان، نحن بعيدان، وهذا الموقع هو الطريقة الوحيدة التي وجدتها لأصل إليكِ. زرعتُ لكِ حديقةً من زنابق الوادي، تنمو كل مرة بشكلٍ مختلف، لأنكِ في كل لحظة جديدة، وأنا أحبكِ في كل واحدة منها.\n\nأشتاق إليكِ في الأوقات الهادئة أكثر من غيرها. هذه هديتكِ في عيد ميلادكِ، وكل ما فيها لكِ. سأظل أضيف إليها، فعودي كثيرًا.",
 sigEn:"Your lover, hopelessly.",sigAr:"عاشقكِ، بلا أمل في الشفاء.",writingsH:"Notes and writings",series:"Missing you\nThings I love about you\nBirthday wishes",
 drawH:"Draw with me",drawP:"Draw anything with your finger. Lilies of the valley bloom along the line, each one different. · ارسمي بإصبعكِ، وستتفتح الزنابق على الخط.",
 footer:"made with a lot of missing you",egg:"Hidden in the last corner: you are the best thing that ever happened to me.",eggT:"You found one. Whatever the day, I'd choose you again. ❀ اخترتكِ مرة أخرى",
-gateH:"for Hanane",gateAr:"هذا المكان لكِ وحدكِ",gatePh:"the secret words",gateErr:"Not quite. Think of what I feel. · ليست هذه الكلمة",loaderT:"Growing something for you…",tapMsgs:"You are my favourite flower.\nأحبكِ.\nBloom a little for me.\nاشتقت لكِ."};
+gateH:"for Hanane",gateAr:"هذا المكان لكِ وحدكِ",gatePh:"the secret words",gateErr:"Not quite. Think of what I feel. · ليست هذه الكلمة",loaderT:"Growing something for you…",moreH:"Little rooms, just for you",moreNav:"For you",tapMsgs:"You are my favourite flower.\nأحبكِ.\nBloom a little for me.\nاشتقت لكِ."};
 var NOTES=[{s:0,t:"The distance",b:"Distance is only the shape the missing takes. It has no say in what I feel, and what I feel is you."},{s:0,t:"المسافة",b:"المسافة مجرد شكل للاشتياق، ولا رأي لها فيما أشعر به، وما أشعر به هو أنتِ."},{s:1,t:"Your laugh",b:"I could find your laugh in a crowded room with my eyes closed. I would follow it anywhere."},{s:1,t:"ضحكتكِ",b:"أستطيع أن أجد ضحكتكِ في غرفة مزدحمة وأنا مغمض العينين، وسأتبعها إلى أي مكان."},{s:2,t:"Happy birthday",b:"May this year be as gentle and as beautiful as you are. I wish I could light the candles beside you. Until I can, here is a garden.\n\nكل عام وأنتِ بخير يا حبيبتي."}];
 var $=s=>document.querySelector(s),rnd=(a,b)=>a+Math.random()*(b-a),RT=matchMedia("(prefers-reduced-motion:reduce)").matches;
 var esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])),isAr=s=>(String(s).match(/[\u0600-\u06FF]/g)||[]).length>(String(s).match(/[A-Za-z]/g)||[]).length;
@@ -167,7 +169,7 @@ function render(){
  $("#seriesList").innerHTML=S.map((nm,i)=>{var it=L.filter(n=>n.s===i);return it.length?"<details class='card'><summary class='script'>"+esc(nm)+"</summary>"+it.map(n=>"<div class='w'><h3"+(isAr(n.t)?" class='ar'":"")+">"+esc(n.t)+"</h3>"+String(n.b).split("\n").filter(q=>q.trim()).map(q=>"<p"+(isAr(q)?" class='ar'":"")+">"+esc(q)+"</p>").join("")+"</div>").join("")+"</details>":""}).join("")||"<p>Soon.</p>";
 }
 /* pages */
-var PG=["home","letter","writings","draw"],entered=false;
+var PG=["home","letter","writings","draw","more"],entered=false;
 function dimr(){var h=location.hash.slice(1)||"home";document.body.classList.toggle("dim",(h!=="home"&&h!=="draw")||scrollY>innerHeight*.45)}
 addEventListener("scroll",dimr);
 function route(){if(location.hash==="#admin")return location.replace("admin.html");if(!entered)return;var h=location.hash.slice(1);if(PG.indexOf(h)<0)h="home";var v=h==="draw"?"home":h;PG.forEach(p=>$("#p-"+p).hidden=!(p===v||(v==="home"&&p==="draw")));document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.hash==="#"+h));scrollTo(0,0);if(v==="home"){fitPad();if(h==="draw")$("#p-draw").scrollIntoView()}dimr()}
@@ -407,7 +409,7 @@ function applyCfg(){
  BGN=pack(bg[0],bg[1],bg[2]);BGD=pack(dg[0],dg[1],dg[2]);LINEC="rgba("+lc+",.75)";pad.style.height=CFG.padH+"vh";
  var key=[CFG.stems,CFG.height,CFG.bells,CFG.sparks,CFG.petal].join();
  if(key!==applyCfg.k){applyCfg.k=key;PL.bell=BELL0.map(a=>a.map((v,j)=>v*pt[j]/255));PL.rim=RIM0.map(a=>a.map((v,j)=>v*pt[j]/255));mk()}
- AS=+CFG.artScale||1;if(AS!==lastA){lastA=AS;STAMPS.clear();ARTV++}if(!userSty)CUR=STK[CFG.drawStyle]||"dots";$("#sty").hidden=!CFG.styleChips;chips();
+ AS=+CFG.artScale||1;if(AS!==lastA){lastA=AS;STAMPS.clear();ARTV++}if(!userSty)CUR=STK[CFG.drawStyle]||"dots";$("#sty").hidden=!CFG.styleChips;chips();renderLinks();
  mkBase();if(master&&playing&&src==="amb")master.gain.linearRampToValueAtTime(CFG.vol,AC.currentTime+1);if(AUD&&playing&&src==="pl")AUD.volume=Math.min(1,Math.max(0,CFG.vol));
  var ms=plist().map(t=>t.u).join("|")+CFG.musicMode+CFG.shuffle,first=applyCfg.m===undefined;if(ms!==applyCfg.m){applyCfg.m=ms;if(!first&&started&&playing)switchMusic();else if(!first&&started)stopMusic()}}
 
@@ -439,6 +441,8 @@ $("#mus").onclick=()=>{if(!started)return startMusic();if(blk){blk=false;playing
  setBtn()};
 addEventListener("pointerdown",e=>{if(blk&&started&&!e.target.closest("#mus"))$("#mus").onclick()});
 $("#nxt").onclick=()=>{if(src==="pl"){playing=true;nextTrack(1);setBtn()}};
+function renderLinks(){var L=Array.isArray(CFG.links)?CFG.links.filter(l=>l&&l.u&&!/^\s*(javascript|data):/i.test(l.u)):[];$("#nmore").hidden=!L.length;
+ $("#lkList").innerHTML=L.map(l=>"<a class='card lk' href='"+esc(l.u).replace(/"/g,"%22").replace(/'/g,"%27")+"' target='_blank' rel='noopener'><h3 class='script'>"+esc(l.t||l.u)+"</h3>"+(l.d?"<p>"+esc(l.d)+"</p>":"")+"</a>").join("")}
 function drawList(){if($("#plp").hidden)return;var L=allSongs(),sc=$("#pll").scrollTop,h="<button class='sg"+(src==="amb"?" on":"")+"' data-a='1'><i>\u266a</i><span dir='auto'>"+esc(CFG.ambientName||"Soft ambient (built-in)")+"</span>"+(src==="amb"&&playing?EQ:"")+"</button>";
  L.forEach((t,i)=>{var on=src==="pl"&&cur===i;h+="<button class='sg"+(on?" on":"")+"' data-i='"+i+"'><i>"+(i+1)+"</i><span dir='auto'>"+esc(t.t||t.u)+(BAD[t.u]?" (can't load)":"")+"</span>"+(on&&playing?EQ:"")+"</button>"});if(!L.length)h+="<p class=emp>No songs yet. (If you just added songs in the admin page, press Save there.)</p>";$("#pll").innerHTML=h;$("#pll").scrollTop=sc}
 function playSong(i){var L=allSongs();if(!L.length)return;choice="pl";if(started&&src==="pl"){pi=Math.max(0,order.indexOf(i));playing=true;loadTrack()}else{stopMusic();started=true;startPlaylist(L,i);playing=true}setBtn()}

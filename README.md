@@ -75,3 +75,17 @@ Pick it in `admin.html` (Drawing tab, Drawing style) or from the buttons under t
   *Intro, then my playlist* (the original sound plays first, then fades into your songs after the chosen number of seconds).
 - A floating **♫** button on the site opens the playlist from anywhere. On phones the music, next-song and day/night buttons
   sit in a small stack above it, because the top bar has no room for them.
+
+## The rooms (8 small pages)
+
+The `rooms` folder holds eight separate pages, each with a different art style from the drawing page:
+`window.html` (Watercolor), `unsent.html` (ASCII), `hold.html` (Hand-drawn), `distance.html` (Dots),
+`room.html` (8-bit), `voice.html` (Binary), `stars.html` (Stars), `days.html` (Stitch).
+
+- Upload the whole `rooms` folder and the `voice` folder next to `index.html`.
+- In `admin.html`, open the **Links** tab and press **Add all 8 rooms**, then **Save**. A "For you" link then appears in the top bar of the site.
+  You can also add any other link, reorder, edit or delete them.
+- In the **Rooms** tab you edit every text of every room (the words under the fog, the unsent messages, the letter,
+  the dates for the distance counter and the days, the memories on the stars...). Press **Save**; the rooms update by themselves.
+- Voicemails: upload your recordings to the `voice` folder and list them as `Title | voice/file.m4a` in the Rooms tab.
+- Rooms use the same Firestore document area `site/rooms`, so the rules you already published are enough.
